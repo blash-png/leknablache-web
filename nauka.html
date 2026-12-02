@@ -143,9 +143,9 @@ function addXP(n){S.xp+=n;day().xp+=n}
 const level=xp=>{let l=1;LV.forEach((r,i)=>{if(xp>=r.xp)l=i+1});return l};
 const inTrial=()=>Date.now()<S.trial+TRIAL*864e5;
 const trialLeft=()=>Math.max(0,Math.ceil((S.trial+TRIAL*864e5-Date.now())/864e5));
-const hasPro=()=>hasAccess||inTrial();
+const hasPro=()=>true;
 const freeLeft=()=>Math.max(0,FREE-day().answered);
-const limitReached=()=>!hasPro()&&day().answered>=FREE;
+const limitReached=()=>false;
 function record(id,ok,first){
   const d=day();let reached=false;
   if(first){const p=S.p[id]||{n:0,ok:0,wrong:0,box:0,due:0};p.n++;
@@ -214,7 +214,7 @@ function bind(root){
   const ts=root.querySelector('#topicSel');if(ts)ts.onchange=()=>{topic=+ts.value;render()};
 }
 function topicSel(){return `<select id="topicSel" aria-label="Temat"><option value="-1">Wszystkie działy</option>${DZ.map((n,i)=>`<option value="${i}"${topic===i?' selected':''}>${n}</option>`).join('')}</select>`}
-function accessCard(){
+function accessCard(){return '';
   if(!sb)return '';
   if(hasAccess)return '';
   if(inTrial())return `<div class="card row" data-a="prem" style="cursor:pointer"><span style="font-size:26px">🎁</span><div><h3>Pełny dostęp na próbę: ${trialLeft()} ${trialLeft()==1?'dzień':'dni'}</h3><p class="sm" style="margin:0">Potem wersja darmowa z limitem ${FREE} pytań dziennie.</p></div></div>`;
@@ -273,10 +273,10 @@ function vProfile(){
   const l=level(S.xp),r=LV[l-1],nx=LV[l];
   let acc;
   if(!sb)acc=`<div class="card"><h2>Tryb lokalny</h2><p class="sm" style="margin:0">Konta nie są skonfigurowane. Nauka działa lokalnie w tej przeglądarce.</p></div>`;
-  else if(user)acc=`<div class="card"><h2>Konto</h2><p>${esc(user.email)}</p><p class="sm">${hasAccess?'Premium aktywne z konta.':'Brak Premium na koncie. Zakupy Apple działają niezależnie od konta.'}</p>${pendingPay?'<div class="msg">Płatność czeka na potwierdzenie.</div>':''}<div class="row"><button class="g" data-a="sync">Synchronizuj teraz</button><button class="g" data-a="logout">Wyloguj</button></div></div>`;
-  else acc=`<div class="card"><h2 id="authT">${authMode==='login'?'Zaloguj się':'Załóż konto'}</h2><p class="sm">Jedno konto na stronie i w aplikacji na iPhone'a. Konto jest darmowe, zakup nie jest wymagany. Bez konta postęp zapisuje się tylko w tej przeglądarce.</p><input id="em" type="email" autocomplete="email" placeholder="E-mail"><input id="pw" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" placeholder="Hasło (min. 8 znaków)"><div class="row"><button id="go" data-a="auth">${authMode==='login'?'Zaloguj':'Zarejestruj'}</button><button class="g" data-a="swap">${authMode==='login'?'Załóż konto':'Mam już konto'}</button><span class="sp"></span>${authMode==='login'?'<button class="g" data-a="reset">Nie pamiętam hasła</button>':''}</div></div>`;
+  else if(user)acc=`<div class="card"><h2>Konto</h2><p>${esc(user.email)}</p><p class="sm">Cała aplikacja jest darmowa. Konto służy do synchronizacji postępu między stroną a iPhonem.</p><div class="row"><button class="g" data-a="sync">Synchronizuj teraz</button><button class="g" data-a="logout">Wyloguj</button></div><p class="sm" style="margin:12px 0 0"><a href="#" data-a="delacc" style="color:#c0392b">Usuń konto</a></p></div>`;
+  else acc=`<div class="card"><h2 id="authT">${authMode==='login'?'Zaloguj się':'Załóż konto'}</h2><p class="sm">Jedno konto na stronie i w aplikacji na iPhone'a. Konto jest darmowe. Bez konta postęp zapisuje się tylko w tej przeglądarce.</p><input id="em" type="email" autocomplete="email" placeholder="E-mail"><input id="pw" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" placeholder="Hasło (min. 8 znaków)"><div class="row"><button id="go" data-a="auth">${authMode==='login'?'Zaloguj':'Zarejestruj'}</button><button class="g" data-a="swap">${authMode==='login'?'Załóż konto':'Mam już konto'}</button><span class="sp"></span>${authMode==='login'?'<button class="g" data-a="reset">Nie pamiętam hasła</button>':''}</div></div>`;
   let prem='';
-  if(sb){prem=hasAccess?`<div class="card" id="premium"><h2>Premium aktywne</h2><p class="sm" style="margin:0">Masz dostęp bez limitu. Zakup z App Store zarządzasz w ustawieniach iPhone'a (Apple ID, Subskrypcje).</p></div>`:`<div class="card" id="premium"><h2>LEK Na Blachę Premium</h2><p class="sm">Premium zdejmuje limit pytań i odblokowuje fiszki oraz „Same odpowiedzi”. Działa na stronie i w aplikacji, na tym samym koncie. Ceny brutto w PLN.</p><div class="plans" id="plans"></div></div>`}
+  if(false){prem=hasAccess?`<div class="card" id="premium"><h2>Premium aktywne</h2><p class="sm" style="margin:0">Masz dostęp bez limitu. Zakup z App Store zarządzasz w ustawieniach iPhone'a (Apple ID, Subskrypcje).</p></div>`:`<div class="card" id="premium"><h2>LEK Na Blachę Premium</h2><p class="sm">Premium zdejmuje limit pytań i odblokowuje fiszki oraz „Same odpowiedzi”. Działa na stronie i w aplikacji, na tym samym koncie. Ceny brutto w PLN.</p><div class="plans" id="plans"></div></div>`}
   return `<h1>Profil</h1><div class="card row"><img src="img/hero.png" width="64" height="64" alt=""><div><h2 style="margin:0">Poziom ${l} · ${r.t}</h2><span class="sm" style="color:var(--mut)">${S.xp} XP${nx?' · do następnego poziomu '+(nx.xp-S.xp):''}</span></div></div>
   ${acc}${prem}
   <div class="card"><h2>Dzienny cel</h2><div class="row"><span>Pytania dziennie: <b>${S.goalQ}</b></span><span class="sp"></span><button class="g" data-a="goal" data-v="-5">−</button><button class="g" data-a="goal" data-v="5">+</button></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><label class="sm" for="exd">Data LEK</label><input id="exd" type="date" value="${S.exam}" data-a="exd"></div>
@@ -307,6 +307,7 @@ function act(a,v){
     case 'exam':{const n=window.__en||50;startExam('Próbny LEK',shuffle(pool(topic).map(q=>q.id)).slice(0,n),Math.round(n*1.2*60))}break;
     case 'goal':S.goalQ=Math.max(5,Math.min(200,S.goalQ+ +v));save();render();break;
     case 'sync':sync().then(()=>{msg('Zsynchronizowano.');loadAccess().then(render)});break;
+    case 'delacc':if(confirm('Usunąć konto i dane w chmurze? Tej operacji nie można cofnąć.')){sb.rpc('delete_my_account').then(async r=>{if(r.error){msg('Nie udało się usunąć konta: '+r.error.message);render();return}await sb.auth.signOut();user=null;hasAccess=false;msg('Konto zostało usunięte.');render()})}break;
     case 'logout':sb.auth.signOut().then(()=>{user=null;hasAccess=false;msg('');render()});break;
     case 'swap':authMode=authMode==='login'?'register':'login';render();break;
     case 'auth':doAuth();break;
@@ -492,9 +493,6 @@ function renderAns(){
     if(qp.get('register')&&!user){authMode='register';tab='profile'}
     else if(qp.get('buy'))tab='profile';
     else if(qp.get('login')&&!user)tab='profile';
-    const p=qp.get('paid');
-    if(p==='pending'){msg('Dziękujemy. Płatność czeka na potwierdzenie przez operatora. Dostęp włączy się automatycznie.');let n=0;const t=setInterval(async()=>{await loadAccess();if(!sess)render();if(hasAccess||++n>20){clearInterval(t);if(hasAccess)msg('Płatność potwierdzona. Premium aktywne.')}},4000)}
-    if(p==='cancel')msg('Płatność została anulowana.');
   }
   render();
 })();
