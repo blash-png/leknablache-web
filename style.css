@@ -49,10 +49,6 @@ nav .links a:hover{color:var(--royal)}
 .count b{font-size:clamp(2.4rem,7vw,3.4rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--gold)}
 .count span{font-size:1.05rem;font-weight:500}
 
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:36px}
-.facts div{background:var(--soft);border-radius:14px;padding:16px}
-.facts b{display:block;font-size:1.8rem;color:var(--royal);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.facts span{font-size:.9rem;color:var(--mut)}
 
 section{padding-block:36px}
 h2{font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:8px}
@@ -86,11 +82,6 @@ h2{font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:8px}
 .faq summary{cursor:pointer;font-weight:600}
 .faq p{margin:8px 0 0;color:var(--mut)}
 
-form.k{display:grid;gap:12px;max-width:560px}
-form.k label{font-weight:600;font-size:.92rem;display:grid;gap:6px}
-form.k input,form.k textarea{font:inherit;color:var(--fg);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
-form.k textarea{min-height:130px;resize:vertical}
-.hp{position:absolute;left:-9999px}
 
 .doc{max-width:720px;padding-block:24px 48px}
 .doc h1{font-size:clamp(1.8rem,5vw,2.5rem);margin-bottom:8px}
@@ -105,8 +96,7 @@ footer a{color:var(--mut)}
 @media(max-width:860px){
   .plans{grid-template-columns:repeat(2,1fr)}
   .feat{grid-template-columns:1fr}
-  .facts{grid-template-columns:1fr}
-  .hero{grid-template-columns:1fr}
+    .hero{grid-template-columns:1fr}
   .hero .m{order:-1}.hero .m img{width:170px}
   .incl{grid-template-columns:1fr}
   nav .links a.h{display:none}
