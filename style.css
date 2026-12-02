@@ -1,4 +1,4 @@
-/* Lek Na Blachę: paleta z aplikacji (Pal w Models.swift), czcionka Inter */
+/* LEK Na Blachę: paleta z aplikacji (Pal w Models.swift), czcionka Inter */
 :root{
   --bg:#EAF6FD;--card:#FFFFFF;--soft:#D8EDFA;
   --fg:#0D1B2E;--mut:#4A5F78;
@@ -113,3 +113,17 @@ footer a{color:var(--mut)}
   .shots img{height:380px}
 }
 @media(max-width:420px){.plans{grid-template-columns:1fr}.btn{width:100%}}
+
+nav .login{font-weight:700;color:var(--blue,#2B6BE0)}
+.btn.sec{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+
+.btn.sec{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.hero .stores{margin-top:6px}
+.hero .note{font-size:.9rem;margin:10px 0 0}
+.hero .note a{color:var(--royal);font-weight:600}
+@media(max-width:700px){
+  nav{flex-wrap:nowrap}nav .b{font-size:1rem;white-space:nowrap}nav .links{gap:12px}
+  .hero{padding-block:8px 24px;gap:12px}.hero .m img{width:120px}
+  .hero h1{font-size:2rem}.hero p{font-size:1rem;margin:12px 0 18px}
+  .hero .stores .btn{flex:1;justify-content:center;text-align:center}
+}
