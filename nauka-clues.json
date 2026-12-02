@@ -1,0 +1,122 @@
+{
+"1_1_192": {
+"c": "Kluczowe jest „z wyjątkiem”: szukasz struktury, która NIE tworzy pierścienia udowego, więc najpierw wypisz jego cztery granice.",
+"d": "Pierścień udowy ograniczają:\n• z przodu więzadło pachwinowe,\n• z tyłu więzadło grzebieniowe (Coopera) na gałęzi górnej kości łonowej,\n• przyśrodkowo więzadło rozstępowe (lakunarne),\n• bocznie żyła udowa.\nRozcięgno mięśnia skośnego zewnętrznego tworzy ścianę kanału pachwinowego, nie udowego, więc to ono jest wyjątkiem.",
+"t": "wiedza",
+"v": false
+},
+"1_1_194": {
+"c": "„Z wyjątkiem” plus badanie palpacyjne: szukasz tętnicy leżącej tak głęboko, że nie da się jej wyczuć przez powłoki.",
+"d": "Tętno wyczuwamy na tętnicach położonych powierzchownie, przy kości lub w okolicy stawów: łokciowej, grzbietowej stopy i piszczelowej tylnej.\nTętnica biodrowa wspólna leży głęboko w miednicy i jest niedostępna dla palpacji, dlatego jest wyjątkiem.\nOdpowiedź „wszystkie” odpada, bo jedna z tętnic na liście nie jest dostępna.",
+"t": "wiedza",
+"v": false
+},
+"1_1_303": {
+"c": "Pytanie z przeczeniem: szukasz jednostki, której NIE różnicuje się z przetoką odbytu, czyli zmiany bez przetoki i ropnia.",
+"d": "Z przetoką odbytu różnicujemy to, co może dawać kanał, ropień lub wyciek w okolicy odbytu:\n• rak odbytu,\n• zmiany zapalne w chorobie Leśniowskiego-Crohna (przetoki złożone),\n• torbiel przedkrzyżowa,\n• przetokę odbytniczo-pochwową.\nKłykciny kończyste to brodawczakowate zmiany skórno-śluzówkowe wywołane przez HPV. Nie tworzą kanału, więc nie są pułapką różnicową.",
+"t": "roznic",
+"v": false
+},
+"2_1_5": {
+"c": "„Najmniej prawdopodobną” odwraca pytanie: pasują cztery częste przyczyny obrzęków u starszego z nadciśnieniem, a ty szukasz tej rzadkiej.",
+"d": "Obrzęki kostek, 70 lat, wieloletnie nadciśnienie, podwyższone ciśnienie:\n• najczęściej niewydolność serca i nefropatia nadciśnieniowa,\n• możliwe też obrzęki polekowe (np. po antagonistach wapnia) oraz kłębuszkowe zapalenie nerek.\nZespół nerczycowy w przebiegu pierwotnej amyloidozy jest najrzadszy i nie wynika z niczego w opisie. Dlatego to najmniej prawdopodobna przyczyna.",
+"t": "roznic",
+"v": false
+},
+"2_1_26": {
+"c": "Młody pacjent bez chorób, z prawidłowym ciśnieniem, obrzękami i nykturią: to obraz pierwotnej choroby kłębuszków.",
+"d": "Dane z pytania → wniosek:\n• 28 lat, brak wywiadu, normotensja → mało prawdopodobne serce i amyloidoza (choroba starszych),\n• obrzęki okołokostkowe nasilające się w ciągu dnia + nykturia → utrata białka z moczem,\n• zespół nerczycowy w przebiegu kłębuszkowego zapalenia nerek.\nRóża daje zaczerwienienie i gorączkę, a zakrzepica żył głębokich zwykle obrzęk jednej kończyny.",
+"t": "kl",
+"v": false
+},
+"2_1_28": {
+"c": "Nawrotowa kamica nerkowa, depresja i niska gęstość kości przedramienia razem układają się w pierwotną nadczynność przytarczyc.",
+"d": "Dane z pytania → wniosek:\n• nawrotowa obustronna kamica → hiperkalciuria,\n• depresja oporna na leczenie → objawy neuropsychiczne hiperkalcemii,\n• T-score −2,9 w kości przedramienia (kość korowa) → typowy ubytek przy nadmiarze PTH.\nNastępny krok to wapń, fosforany i PTH. Powtórzenie DXA lub samo TSH i kreatynina nie wyjaśniają przyczyny.",
+"t": "kl",
+"v": false
+},
+"2_1_36": {
+"c": "Duszność nasilająca się po wstaniu (platypnoea) u chorej z marskością wskazuje na zespół wątrobowo-płucny.",
+"d": "Dane z pytania → wniosek:\n• marskość wątroby + duszność,\n• nasilenie duszności po pionizacji (platypnoea, ortodeoksja),\n• wykluczone: niedokrwistość, sideropenia, stan zapalny, zmiany w RTG.\nDiagnostyka: gazometria (hipoksemia) i echokardiografia z wstrząśniętą solą fizjologiczną, która uwidacznia poszerzone naczynia płucne. Spirometria i próba wysiłkowa nie tłumaczą objawu.",
+"t": "kl",
+"v": false
+},
+"2_1_25": {
+"c": "Liczy się czas: ortopnoe pojawia się po minutach od położenia się i szybko mija po usiadaniu.",
+"d": "Odróżnij dwa typy duszności w niewydolności lewokomorowej:\n• ortopnoe: po 1 do 2 minutach od położenia się, ustępuje w kilka minut po usiadaniu,\n• napadowa duszność nocna: pojawia się po kilku godzinach snu, budzi chorego i ustępuje wolniej.\nPozostałe opcje mieszają cechy obu objawów.",
+"t": "roznic",
+"v": false
+},
+"2_1_475": {
+"c": "Dwa objawy sugerują przyczynę wtórną: nagły początek przed 40. rokiem życia i szmer naczyniowy w brzuchu.",
+"d": "Podejrzenie nadciśnienia wtórnego budzą:\n• nagły początek lub nagłe pogorszenie, zwłaszcza u młodego,\n• oporność na leczenie,\n• szmer nad tętnicą nerkową (zwężenie tętnicy nerkowej).\nHiperlipidemia i nadciśnienie w rodzinie są typowe dla nadciśnienia pierwotnego, więc nie wskazują na przyczynę wtórną. Stąd odpowiedź 1 i 3.",
+"t": "wiedza",
+"v": false
+},
+"7_1_266": {
+"c": "Rak szyjki macicy to klasyczny przykład nowotworu związanego z zakażeniem wirusem HPV.",
+"d": "Epidemiologia raka szyjki macicy:\n• przewlekłe zakażenie onkogennymi typami HPV jest warunkiem koniecznym rozwoju raka,\n• ryzyko rośnie wraz z liczbą partnerów i z liczbą porodów,\n• otyłość jest czynnikiem ryzyka raka trzonu macicy, nie szyjki.\nPozostałe zdania odwracają te zależności.",
+"t": "wiedza",
+"v": false
+},
+"T_3_7": {
+"c": "Słowa „pierwszego rzutu” i „anafilaktyczny”: lek ratujący życie musi zadziałać na oskrzela, naczynia i serce naraz.",
+"d": "Adrenalina:\n• zwęża naczynia i podnosi ciśnienie,\n• rozszerza oskrzela,\n• hamuje uwalnianie mediatorów z komórek tucznych.\nPodajemy ją domięśniowo w bok uda od razu. Hydrokortyzon i leki przeciwhistaminowe działają za wolno i nie ratują życia w pierwszej minucie.",
+"t": "wiedza",
+"v": false
+},
+"T_7_3": {
+"c": "Kluczowy jest czas: nadciśnienie ciążowe to nowe nadciśnienie, które pojawia się po połowie ciąży.",
+"d": "Definicja: nowo rozpoznane ciśnienie ≥140/90 mmHg po 20. tygodniu ciąży u kobiety, która wcześniej była normotensyjna.\nPrzed 20. tygodniem mówimy raczej o nadciśnieniu przewlekłym, a nadciśnienie po porodzie wymaga osobnej oceny.",
+"t": "wiedza",
+"v": false
+},
+"T_7_16": {
+"c": "Krwawienie bez bólu w III trymestrze: ból i twardy brzuch przemawiałyby za odklejeniem łożyska, jego brak za łożyskiem przodującym.",
+"d": "Dane z pytania → wniosek:\n• krwawienie w III trymestrze bez bólu → łożysko przodujące,\n• przy przedwczesnym oddzieleniu łożyska typowy jest ból i twardy, napięty brzuch,\n• pęknięcie macicy daje silny ból i wstrząs.\nPrzy podejrzeniu łożyska przodującego nie wykonujemy badania palpacyjnego pochwy.",
+"t": "roznic",
+"v": false
+},
+"T_6_22": {
+"c": "Epiglottitis u dziecka: ślinotok, pozycja pochylona i szybkie narastanie duszności wskazują na Hib.",
+"d": "Wiedza do zapamiętania:\n• klasycznym czynnikiem jest Haemophilus influenzae typ b,\n• RSV wywołuje zapalenie oskrzelików u niemowląt, nie nagłośni,\n• dziecka nie badamy szpatułką, bo grozi całkowita niedrożność dróg oddechowych.\nSzczepienie przeciw Hib zmniejszyło częstość choroby.",
+"t": "kl",
+"v": false
+},
+"T_6_26": {
+"c": "Plamki Koplika są patognomonicznym objawem jednej choroby wysypkowej, odry.",
+"d": "Plamki Koplika to drobne, białawe plamki na błonie śluzowej policzków, widoczne przed wysypką. Oznaczają odrę. Nie pojawiają się na skórze dłoni, stóp ani pleców.",
+"t": "wiedza",
+"v": false
+},
+"T_4_21": {
+"c": "Suchy kaszel jako działanie niepożądane to cecha jednej grupy leków na nadciśnienie, inhibitorów ACE.",
+"d": "Mechanizm: inhibitory ACE hamują rozkład bradykininy, która pobudza receptory kaszlowe. Sartany nie wpływają na bradykininę, więc są zamiennikiem po wystąpieniu kaszlu.",
+"t": "roznic",
+"v": false
+},
+"T_1_3": {
+"c": "Objaw Murphy’ego (przerwanie wdechu przy ucisku pod łukiem żebrowym) dotyczy pęcherzyka żółciowego.",
+"d": "Ucisk w prawym podżebrzu przy wdechu powoduje ból i zatrzymanie wdechu, bo zapalnie zmieniony pęcherzyk dociska się do dłoni badającego. To typowy objaw ostrego zapalenia pęcherzyka żółciowego.",
+"t": "wiedza",
+"v": false
+},
+"T_1_2": {
+"c": "Do triady Charcota brakuje tylko hipotensji i splątania, aby powstała pentada Reynoldsa: myśl o drogach żółciowych.",
+"d": "Triada Charcota: ból w prawym podżebrzu, gorączka z dreszczami i żółtaczka. Wskazuje na ostre zapalenie dróg żółciowych, a nie samego pęcherzyka. Dodatkowo hipotensja i zaburzenia świadomości to pentada Reynoldsa.",
+"t": "roznic",
+"v": false
+},
+"T_9_14": {
+"c": "NNT mówi, ile osób trzeba leczyć, aby jedna odniosła korzyść; wynika z bezwzględnej, nie względnej różnicy ryzyka.",
+"d": "NNT = 1 / ARR, gdzie ARR to bezwzględne zmniejszenie ryzyka. Im mniejsze NNT, tym korzystniejsza interwencja.\nPrzykład: ARR 5% = NNT 20.",
+"t": "wiedza",
+"v": false
+},
+"T_8_10": {
+"c": "Zespół Korsakowa wiąże się z niedoborem jednej witaminy z grupy B, tiaminy (B1).",
+"d": "Niedobór tiaminy (u alkoholików) prowadzi najpierw do encefalopatii Wernickego, a nieleczony do zespołu Korsakowa z zaburzeniami pamięci i konfabulacjami. Tiaminę podajemy przed glukozą.",
+"t": "wiedza",
+"v": false
+}
+}
