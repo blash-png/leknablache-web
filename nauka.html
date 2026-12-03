@@ -103,7 +103,7 @@ const DI=["⚖️","✂️","🩺","🚑","🏠","📄","🧒","🤰","🧠","�
 const DC=["#6C63E8","#2BA8E8","#2B6BE0","#EF4048","#30C95A","#F5A300","#F0709E","#B45BE0","#4A7BE8","#2FC4B8"];
 const INT=[1,1,3,7,14,30,60];
 const FREE=C.FREE_DAILY_LIMIT||20,TRIAL=3;
-let sb=null,user=null,hasAccess=false,pendingPay=false;
+let sb=null,user=null,hasAccess=false,pendingPay=false,access={pro:false,paid:false,in_trial:false,trial_end:null};
 let Q=[],T=[],LV=[],CL={},byId={},units=[];
 let S=blank(),tab='today',topic=-1,authMode='login',sess=null;
 
@@ -141,11 +141,11 @@ function settle(){
 }
 function addXP(n){S.xp+=n;day().xp+=n}
 const level=xp=>{let l=1;LV.forEach((r,i)=>{if(xp>=r.xp)l=i+1});return l};
-const inTrial=()=>Date.now()<S.trial+TRIAL*864e5;
-const trialLeft=()=>Math.max(0,Math.ceil((S.trial+TRIAL*864e5-Date.now())/864e5));
-const hasPro=()=>true;
+const inTrial=()=>!!access.in_trial;
+const trialLeft=()=>access.trial_end?Math.max(0,Math.ceil((new Date(access.trial_end)-Date.now())/864e5)):0;
+const hasPro=()=>!!access.pro;
 const freeLeft=()=>Math.max(0,FREE-day().answered);
-const limitReached=()=>false;
+const limitReached=()=>!hasPro()&&day().answered>=FREE;
 function record(id,ok,first){
   const d=day();let reached=false;
   if(first){const p=S.p[id]||{n:0,ok:0,wrong:0,box:0,due:0};p.n++;
@@ -166,16 +166,18 @@ async function sync(){
   catch(e){msg('Nie udało się zsynchronizować postępów. Spróbuj ponownie później.')}
 }
 async function loadAccess(){
-  hasAccess=false;pendingPay=false;if(!sb||!user)return;
-  const {data}=await sb.from('entitlements').select('status,current_period_end,plan_id').order('updated_at',{ascending:false});
-  const now=Date.now();
-  for(const e of data||[]){if(e.status==='active'&&(!e.current_period_end||new Date(e.current_period_end)>now))hasAccess=true;if(e.status==='pending')pendingPay=true}
-  if(hasAccess)pendingPay=false;
+  hasAccess=false;pendingPay=false;access={pro:false,paid:false,in_trial:false,trial_end:null};if(!sb||!user)return;
+  try{const {data,error}=await sb.rpc('access_state');if(error)throw error;if(data){access=data;hasAccess=!!data.paid}}catch(e){}
+  try{const {data}=await sb.from('entitlements').select('status').eq('source','stripe').eq('status','pending');pendingPay=!hasAccess&&!!(data&&data.length)}catch(e){}
 }
 async function loadPlans(){
   const el=$('plans');if(!el||!sb)return;
   const {data}=await sb.from('plans').select('*').eq('active',true).order('months');
-  el.innerHTML=(data||[]).map(p=>`<div class="plan"><div class="tag">${p.months} ${p.months==1?'miesiąc':p.months<5?'miesiące':'miesięcy'}</div><b>${Number(p.price_pln).toFixed(2).replace('.',',')} zł</b><button data-p="${p.id}" style="margin-top:8px"${p.stripe_price_id?'':' disabled title="Płatności na stronie jeszcze nie są uruchomione"'}>Kup</button></div>`).join('');
+  const m1=(data||[]).find(p=>p.months===1);
+  const mon=n=>n===1?'miesiąc':n<5?'miesiące':'miesięcy';
+  el.innerHTML=(data||[]).map(p=>{
+    const per=Number(p.price_pln)/p.months,save=m1&&p.months>1?Math.round((1-per/Number(m1.price_pln))*100):0,best=p.months===6;
+    return `<div class="plan"${best?' style="border:2px solid var(--link)"':''}>${best?'<div class="tag">Najczęściej wybierany</div>':''}<div class="tag">${p.months} ${mon(p.months)}</div><b>${Number(p.price_pln).toFixed(0)} zł</b><span class="sm">${per.toFixed(2).replace('.',',')} zł / mies.${save>0?' · −'+save+'%':''}</span><button data-p="${p.id}" style="margin-top:8px"${p.stripe_price_id?'':' disabled title="Płatności na stronie jeszcze nie są uruchomione"'}>Kup PRO</button></div>`}).join('');
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>buy(b.dataset.p));
 }
 async function buy(plan){
@@ -214,11 +216,12 @@ function bind(root){
   const ts=root.querySelector('#topicSel');if(ts)ts.onchange=()=>{topic=+ts.value;render()};
 }
 function topicSel(){return `<select id="topicSel" aria-label="Temat"><option value="-1">Wszystkie działy</option>${DZ.map((n,i)=>`<option value="${i}"${topic===i?' selected':''}>${n}</option>`).join('')}</select>`}
-function accessCard(){return '';
+function accessCard(){
   if(!sb)return '';
   if(hasAccess)return '';
-  if(inTrial())return `<div class="card row" data-a="prem" style="cursor:pointer"><span style="font-size:26px">🎁</span><div><h3>Pełny dostęp na próbę: ${trialLeft()} ${trialLeft()==1?'dzień':'dni'}</h3><p class="sm" style="margin:0">Potem wersja darmowa z limitem ${FREE} pytań dziennie.</p></div></div>`;
-  return `<div class="card row" data-a="prem" style="cursor:pointer"><span style="font-size:26px">🔒</span><div><h3>Wersja darmowa: ${freeLeft()} z ${FREE} pytań dziś</h3><p class="sm" style="margin:0">Premium zdejmuje limit i odblokowuje wszystkie funkcje.</p></div></div>`;
+  if(!user)return `<div class="card row" data-a="prem" style="cursor:pointer"><span style="font-size:26px">🎁</span><div><h3>Załóż konto i odbierz 3 dni PRO za darmo</h3><p class="sm" style="margin:0">Bez konta: ${freeLeft()} z ${FREE} pytań dziś. PRO zdejmuje limit.</p></div></div>`;
+  if(inTrial())return `<div class="card row" data-a="prem" style="cursor:pointer"><span style="font-size:26px">🎁</span><div><h3>PRO na próbę: zostało ${trialLeft()} ${trialLeft()==1?'dzień':'dni'}</h3><p class="sm" style="margin:0">Potem wersja darmowa z limitem ${FREE} pytań dziennie.</p></div></div>`;
+  return `<div class="card row" data-a="prem" style="cursor:pointer"><span style="font-size:26px">🔒</span><div><h3>Wersja darmowa: ${freeLeft()} z ${FREE} pytań dziś</h3><p class="sm" style="margin:0">PRO zdejmuje limit i odblokowuje statystyki, tryb egzaminu i wyjaśnienia.</p></div></div>`;
 }
 function pool(dz){return Q.filter(q=>dz<0||q.dz===dz)}
 function nextLesson(dz){const us=dz>=0?[units[dz]]:units;for(const u of us){const l=u.lessons.find(l=>S.done[l.id]==null);if(l)return l}return null}
@@ -258,6 +261,7 @@ function vArena(){
   <div class="card"><button class="tile" style="border:0;padding:0;margin:0" data-a="sim"><span class="ic" style="background:var(--blue)">📝</span><span><b>Symulacja LEK</b><small>200 pytań ze wszystkich działów, 4 godziny</small></span></button><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>Próbny LEK</h3><p class="sm">Losowe pytania z wybranego tematu lub całej bazy, bez podpowiedzi. Wynik dopiero na końcu. Próg zdawalności: 56%.</p><div class="seg" id="examN">${[50,100,200].map(n=>`<button class="${(window.__en||50)===n?'on':''}" data-a="en" data-v="${n}">${n}</button>`).join('')}</div><button class="big" data-a="exam">Start próbnego LEK</button>${S.bestExam?`<p class="sm" style="margin:8px 0 0">Twój rekord: ${S.bestExam}%</p>`:''}</div>`;
 }
 function vStats(){
+  if(!hasPro()){const l=level(S.xp),r=LV[l-1];return `<h1>Statystyki</h1><div class="card"><div class="tag">Poziom ${l}</div><h2 style="margin:0;font-size:22px">${r.t}</h2><p class="sm" style="margin:6px 0 0">⭐ ${S.xp} XP</p></div><div class="card"><h2>🔒 Szczegółowe statystyki są w PRO</h2><p class="sm">Postęp w działach, szacowany wynik, skuteczność i wyniki egzaminów próbnych.</p><button class="big" data-a="prem">${user?'Zobacz plany PRO':'Załóż konto, 3 dni PRO gratis'}</button></div>`}
   const l=level(S.xp),r=LV[l-1],nx=LV[l],tot=S.p?Object.keys(S.p).filter(k=>!isExtra(k)&&byId[k]).reduce((a,k)=>[a[0]+S.p[k].n,a[1]+S.p[k].ok],[0,0]):[0,0],te=Object.keys(S.p).filter(k=>isExtra(k)&&byId[k]).reduce((a,k)=>[a[0]+S.p[k].n,a[1]+S.p[k].ok],[0,0]);
   const left=Q.length-seen(),dd=daysToExam(),need=dd>0?Math.ceil(left/dd):0;
   return `<h1>Statystyki</h1>
@@ -273,10 +277,13 @@ function vProfile(){
   const l=level(S.xp),r=LV[l-1],nx=LV[l];
   let acc;
   if(!sb)acc=`<div class="card"><h2>Tryb lokalny</h2><p class="sm" style="margin:0">Konta nie są skonfigurowane. Nauka działa lokalnie w tej przeglądarce.</p></div>`;
-  else if(user)acc=`<div class="card"><h2>Konto</h2><p>${esc(user.email)}</p><p class="sm">Cała aplikacja jest darmowa. Konto służy do synchronizacji postępu między stroną a iPhonem.</p><div class="row"><button class="g" data-a="sync">Synchronizuj teraz</button><button class="g" data-a="logout">Wyloguj</button></div><p class="sm" style="margin:12px 0 0"><a href="#" data-a="delacc" style="color:#c0392b">Usuń konto</a></p></div>`;
-  else acc=`<div class="card"><h2 id="authT">${authMode==='login'?'Zaloguj się':'Załóż konto'}</h2><p class="sm">Jedno konto na stronie i w aplikacji na iPhone'a. Konto jest darmowe. Bez konta postęp zapisuje się tylko w tej przeglądarce.</p><input id="em" type="email" autocomplete="email" placeholder="E-mail"><input id="pw" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" placeholder="Hasło (min. 8 znaków)"><div class="row"><button id="go" data-a="auth">${authMode==='login'?'Zaloguj':'Zarejestruj'}</button><button class="g" data-a="swap">${authMode==='login'?'Załóż konto':'Mam już konto'}</button><span class="sp"></span>${authMode==='login'?'<button class="g" data-a="reset">Nie pamiętam hasła</button>':''}</div></div>`;
+  else if(user)acc=`<div class="card"><h2>Konto</h2><p>${esc(user.email)}</p><p class="sm">Konto synchronizuje postęp między stroną a iPhonem i przechowuje Twój dostęp PRO. Nowe konto ma 3 dni PRO za darmo.</p><div class="row"><button class="g" data-a="sync">Synchronizuj teraz</button><button class="g" data-a="logout">Wyloguj</button></div><p class="sm" style="margin:12px 0 0"><a href="#" data-a="delacc" style="color:#c0392b">Usuń konto</a></p></div>`;
+  else acc=`<div class="card"><h2 id="authT">${authMode==='login'?'Zaloguj się':'Załóż konto'}</h2><p class="sm">Jedno konto na stronie i w aplikacji na iPhone'a. Konto jest darmowe i daje 3 dni PRO na próbę. Bez konta postęp zapisuje się tylko w tej przeglądarce.</p><input id="em" type="email" autocomplete="email" placeholder="E-mail"><input id="pw" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" placeholder="Hasło (min. 8 znaków)"><div class="row"><button id="go" data-a="auth">${authMode==='login'?'Zaloguj':'Zarejestruj'}</button><button class="g" data-a="swap">${authMode==='login'?'Załóż konto':'Mam już konto'}</button><span class="sp"></span>${authMode==='login'?'<button class="g" data-a="reset">Nie pamiętam hasła</button>':''}</div></div>`;
   let prem='';
-  if(false){prem=hasAccess?`<div class="card" id="premium"><h2>Premium aktywne</h2><p class="sm" style="margin:0">Masz dostęp bez limitu. Zakup z App Store zarządzasz w ustawieniach iPhone'a (Apple ID, Subskrypcje).</p></div>`:`<div class="card" id="premium"><h2>LEK Na Blachę Premium</h2><p class="sm">Premium zdejmuje limit pytań i odblokowuje fiszki oraz „Same odpowiedzi”. Działa na stronie i w aplikacji, na tym samym koncie. Ceny brutto w PLN.</p><div class="plans" id="plans"></div></div>`}
+  if(sb&&user){const end=access.period_end?new Date(access.period_end).toLocaleDateString('pl-PL'):'';
+    prem=hasAccess?`<div class="card" id="premium"><h2>PRO aktywne</h2><p class="sm" style="margin:0">Masz dostęp bez limitu${end?' do '+end:''}. ${access.source==='apple'?'Subskrypcją z App Store zarządzasz w ustawieniach iPhone\'a (Apple ID, Subskrypcje).':'Płatność została zrobiona na stronie.'}</p></div>`
+    :`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm">${inTrial()?'Masz 3 dni PRO na próbę ('+trialLeft()+' '+(trialLeft()==1?'dzień':'dni')+' do końca). ':''}PRO to brak limitu ${FREE} pytań dziennie, statystyki i tryb egzaminu, wyjaśnienia do pytań oraz fiszki. Działa na stronie i w aplikacji, na tym samym koncie. Ceny brutto w PLN.${pendingPay?' <b>Płatność czeka na potwierdzenie.</b>':''}</p><div class="plans" id="plans"></div></div>`}
+  else if(sb)prem=`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm" style="margin:0">Załóż konto, a dostaniesz 3 dni PRO za darmo. PRO zdejmuje limit pytań i odblokowuje statystyki, tryb egzaminu i wyjaśnienia.</p></div>`;
   return `<h1>Profil</h1><div class="card row"><img src="img/hero.png" width="64" height="64" alt=""><div><h2 style="margin:0">Poziom ${l} · ${r.t}</h2><span class="sm" style="color:var(--mut)">${S.xp} XP${nx?' · do następnego poziomu '+(nx.xp-S.xp):''}</span></div></div>
   ${acc}${prem}
   <div class="card"><h2>Dzienny cel</h2><div class="row"><span>Pytania dziennie: <b>${S.goalQ}</b></span><span class="sp"></span><button class="g" data-a="goal" data-v="-5">−</button><button class="g" data-a="goal" data-v="5">+</button></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><label class="sm" for="exd">Data LEK</label><input id="exd" type="date" value="${S.exam}" data-a="exd"></div>
@@ -300,11 +307,11 @@ function act(a,v){
     case 'saved':startList('Zapisane',shuffle(S.bm.filter(i=>byId[i])).slice(0,30));break;
     case 'weak':startList('Trudne',shuffle(weakIds()).slice(0,20));break;
     case 'extra':startList('Spoza bazy',shuffle(T.filter(q=>topic<0||q.dz===topic).map(q=>q.id)).slice(0,20));break;
-    case 'cards':proGate('Fiszki są dostępne w Premium.',()=>startCards());break;
-    case 'answers':proGate('Same odpowiedzi są dostępne w Premium.',()=>startAnswers());break;
-    case 'sim':startExam('Symulacja LEK',simIds(),240*60);break;
+    case 'cards':proGate('Fiszki są dostępne w PRO.',()=>startCards());break;
+    case 'answers':proGate('Same odpowiedzi są dostępne w PRO.',()=>startAnswers());break;
+    case 'sim':proGate('Symulacja LEK jest dostępna w PRO.',()=>startExam('Symulacja LEK',simIds(),240*60));break;
     case 'en':window.__en=+v;render();break;
-    case 'exam':{const n=window.__en||50;startExam('Próbny LEK',shuffle(pool(topic).map(q=>q.id)).slice(0,n),Math.round(n*1.2*60))}break;
+    case 'exam':proGate('Próbny LEK jest dostępny w PRO.',()=>{const n=window.__en||50;startExam('Próbny LEK',shuffle(pool(topic).map(q=>q.id)).slice(0,n),Math.round(n*1.2*60))});break;
     case 'goal':S.goalQ=Math.max(5,Math.min(200,S.goalQ+ +v));save();render();break;
     case 'sync':sync().then(()=>{msg('Zsynchronizowano.');loadAccess().then(render)});break;
     case 'delacc':if(confirm('Usunąć konto i dane w chmurze? Tej operacji nie można cofnąć.')){sb.rpc('delete_my_account').then(async r=>{if(r.error){msg('Nie udało się usunąć konta: '+r.error.message);render();return}await sb.auth.signOut();user=null;hasAccess=false;msg('Konto zostało usunięte.');render()})}break;
@@ -317,7 +324,7 @@ function act(a,v){
 }
 document.addEventListener('change',e=>{if(e.target.id==='exd'&&e.target.value){S.exam=e.target.value;save();render()}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-a="levels"]');if(a)e.preventDefault()});
-function proGate(banner,fn){if(hasPro())fn();else openSess(`<div class="top2"><button class="x" data-a="close">✕</button></div><div class="card"><h2>🔒 ${banner}</h2><p>Odblokuj Premium na koncie, a fiszki i „Same odpowiedzi” będą działać na stronie i w aplikacji.</p><button class="big" data-a="close" id="gotoPrem">Zobacz plany</button></div>`,()=>{const b=$('gotoPrem');if(b)b.onclick=()=>{closeSess();setTab('profile')}})}
+function proGate(banner,fn){if(hasPro())fn();else openSess(`<div class="top2"><button class="x" data-a="close">✕</button></div><div class="card"><h2>🔒 ${banner}</h2><p>${user?'Odblokuj PRO na koncie, a ta funkcja będzie działać na stronie i w aplikacji.':'Załóż konto i odbierz 3 dni PRO za darmo.'}</p><button class="big" data-a="close" id="gotoPrem">${user?'Zobacz plany':'Załóż konto'}</button></div>`,()=>{const b=$('gotoPrem');if(b)b.onclick=()=>{closeSess();setTab('profile')}})}
 function simIds(){
   // 200 pytań: proporcjonalnie do liczebności działów w bazie
   const tot=Q.length,out=[];let by=DZ.map((_,i)=>pool(i)),cnt=by.map(a=>Math.floor(a.length/tot*200)),rest=200-cnt.reduce((a,b)=>a+b,0);
@@ -343,7 +350,7 @@ function startQuick(){
 function startLesson(l){if(!l)return;if(limitReached()){limitView();return}sess=mkSess('lesson',l.title+(l.part?' '+l.part:''),l.ids,{lesson:l});renderQ()}
 function startExam(title,ids,secs){if(!ids.length)return;sess=mkSess('exam',title,ids,{secs,deadline:Date.now()+secs*1000});sess.order=ids.slice();renderQ();clearInterval(window.__tm);window.__tm=setInterval(()=>{if(!sess||sess.kind!=='exam')return clearInterval(window.__tm);const t=$('timer');if(t)t.textContent=fmt(sess.deadline-Date.now());if(Date.now()>=sess.deadline){finish()}},1000)}
 const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-function limitView(){openSess(`<div class="top2"><button class="x" data-a="close">✕</button></div><div class="card"><h2>Limit na dziś wykorzystany</h2><p>W wersji darmowej możesz odpowiedzieć na ${FREE} pytań dziennie. Wróć jutro albo odblokuj Premium.</p><button class="big" id="gotoPrem">Zobacz plany</button></div>`,()=>{$('gotoPrem').onclick=()=>{closeSess();setTab('profile')}})}
+function limitView(){openSess(`<div class="top2"><button class="x" data-a="close">✕</button></div><div class="card"><h2>Limit na dziś wykorzystany</h2><p>W wersji darmowej możesz odpowiedzieć na ${FREE} pytań dziennie. Wróć jutro albo odblokuj PRO.</p><button class="big" id="gotoPrem">Zobacz plany</button></div>`,()=>{$('gotoPrem').onclick=()=>{closeSess();setTab('profile')}})}
 function cur(){return byId[sess.queue[sess.i]]}
 function renderQ(){
   const s=sess,q=cur(),ex=s.kind==='exam',n=s.queue.length;
@@ -358,11 +365,14 @@ function renderQ(){
   h+=q.o.map((o,i)=>{let c='opt';if(ck&&!ex)c+=i===q.a?' ok':i===s.sel?' bad':'';else if(i===s.sel)c+=' sel';if(s.cross[q.id]&&s.cross[q.id].includes(i))c+=' cr';return `<button class="${c}" data-a="pick" data-v="${i}" ${ck&&!ex?'disabled':''}>${'ABCDE'[i]}. ${esc(o)}</button>`}).join('');
   if(ck&&!ex){
     const ok=s.sel===q.a;
-    h+=`<div class="box"><b class="l">${ok?'DOBRZE':'ŹLE'}. POPRAWNA ODPOWIEDŹ: ${'ABCDE'[q.a]}</b>${esc(q.w||'')}</div>`;
+    h+=`<div class="box"><b class="l">${ok?'DOBRZE':'ŹLE'}. POPRAWNA ODPOWIEDŹ: ${'ABCDE'[q.a]}</b>${hasPro()?esc(q.w||''):''}</div>`;
+    if(!hasPro())h+=`<div class="box warn"><b class="l">🔒 WYJAŚNIENIE W PRO</b>Wyjaśnienie, clue, „do zapamiętania” i pułapki są dostępne w PRO. ${user?'':'Załóż konto, a dostaniesz 3 dni PRO za darmo.'}<br><button class="g" data-a="gopro" style="margin-top:8px">${user?'Zobacz plany PRO':'Załóż konto'}</button></div>`;
+    else{
     if(clue&&clue.c)h+=`<div class="box"><b class="l">CLUE</b>${esc(clue.c)}</div>`;
     if(clue&&clue.d)h+=`<div class="box"><b class="l">DLACZEGO TA ODPOWIEDŹ?</b><span style="white-space:pre-line">${esc(clue.d)}</span></div>`;
     if(q.m)h+=`<div class="box"><b class="l">DO ZAPAMIĘTANIA</b>${esc(q.m)}</div>`;
     if(q.x)h+=`<div class="box warn"><b class="l">PUŁAPKA</b>${esc(q.x)}</div>`;
+    }
     if(q.f||(clue&&clue.v===false))h+=`<p class="sm">Treść do weryfikacji merytorycznej. Przed egzaminem sprawdź kluczowe informacje w aktualnych wytycznych.</p>`;
   }
   if(ex){h+=`<div class="row" style="margin-top:8px"><button class="g" data-a="prev" ${s.i?'':'disabled'}>‹ Wstecz</button><span class="sp"></span><span class="sm">${s.i+1}/${n}</span><span class="sp"></span>${s.i<n-1?`<button data-a="exnext" ${s.sel<0&&s.answers[q.id]==null?'':''}>Dalej ›</button>`:`<button data-a="finish">Zakończ</button>`}</div>`}
@@ -376,6 +386,7 @@ function sact(a,v){
   const s=sess,q=s&&cur();
   switch(a){
     case 'close':closeSess();break;
+    case 'gopro':closeSess();if(!user)authMode='register';setTab('profile');break;
     case 'quit':if(s.kind==='exam'){if(confirm('Zakończyć egzamin i zobaczyć wynik?'))finish()}else closeSess();break;
     case 'bm':{const i=S.bm.indexOf(q.id);if(i<0)S.bm.push(q.id);else S.bm.splice(i,1);save();renderQ()}break;
     case 'pick':{if(s.kind==='exam'){s.sel=+v;s.answers[q.id]=+v;renderQ()}else if(!s.checked){s.sel=+v;renderQ()}}break;
@@ -492,6 +503,7 @@ function renderAns(){
     if(user){await loadAccess();await sync()}
     if(qp.get('register')&&!user){authMode='register';tab='profile'}
     else if(qp.get('buy'))tab='profile';
+    else if(qp.get('paid')){tab='profile';if(qp.get('paid')==='pending'&&user){let n=0;const t=setInterval(async()=>{await loadAccess();render();if(hasAccess||++n>20){clearInterval(t);if(hasAccess)msg('Płatność potwierdzona. PRO aktywne.')}},4000)}}
     else if(qp.get('login')&&!user)tab='profile';
   }
   render();
