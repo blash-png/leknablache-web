@@ -70,6 +70,10 @@ button.big{width:100%;padding:15px;font-size:17px}
 .seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;background:var(--soft);color:var(--link);padding:9px}.seg button.on{background:var(--blue);color:#fff}
 .pr{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:8px 0 3px;color:var(--tx);font-weight:600}.pr span{color:var(--mut);font-weight:500}
 @media(min-width:700px){.w{padding-top:20px}}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}.cg b{font-size:11px;color:var(--mut);text-align:center}.cg i{display:block}
+.cd{border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:10px;aspect-ratio:1;font:600 13px Inter,sans-serif;cursor:pointer;padding:0}.cd.an{background:var(--soft)}.cd.hit{background:var(--ok);border-color:var(--ok);color:#fff}.cd.fr{background:var(--blue);border-color:var(--blue);color:#fff}.cd.td{outline:2px solid var(--gold);outline-offset:1px}.cd.sel{box-shadow:0 0 0 2px var(--link)}
+.cn{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;width:40px;height:40px;font-size:22px;cursor:pointer}.cn:disabled{opacity:.35;cursor:default}
+.lg{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:4px}.lg .cd{display:inline-block;width:12px;height:12px;aspect-ratio:auto;border-radius:4px;cursor:default;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -105,7 +109,7 @@ const INT=[1,1,3,7,14,30,60];
 const FREE=C.FREE_DAILY_LIMIT||20,TRIAL=3;
 let sb=null,user=null,hasAccess=false,pendingPay=false,access={pro:false,paid:false,in_trial:false,trial_end:null};
 let Q=[],T=[],LV=[],CL={},byId={},units=[];
-let S=blank(),tab='today',topic=-1,authMode='login',sess=null;
+let S=blank(),tab='today',topic=-1,authMode='login',sess=null,calOff=0,calSel='',recov=false;
 
 function blank(){return{v:2,xp:0,p:{},done:{},days:{},bm:[],known:[],goalQ:20,exam:'2027-02-20',trial:Date.now(),examsPassed:0,bestExam:0,freezes:1,frozen:[],lastSettled:'',bestStreak:0}}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -237,6 +241,7 @@ function vToday(){
   return `<div class="row" style="margin-bottom:12px"><img src="img/logo.png" alt="" width="56" height="56"><div><h1 style="margin:0">LEK Na Blachę</h1><span class="sm" style="color:var(--mut)">LEK za ${Math.max(0,daysToExam())} dni</span></div><span class="sp"></span><span class="pill">🔥 ${st}</span></div>
   <div class="stats3"><div class="stat"><b>🔥 ${st}</b><span>dni serii</span></div><div class="stat"><b>${Math.max(0,daysToExam())}</b><span>dni do LEK</span></div><div class="stat"><b>${due}</b><span>powtórek na dziś</span></div></div>
   <div class="card row"><div class="ring" style="--p:${pct}"><div><div><b>${d.uniq.length}</b><br><small>/ ${S.goalQ}</small></div></div></div><div style="flex:1;min-width:160px"><h2>Cel dnia</h2><p class="sm" style="margin:0 0 6px">${d.hit?'Cel zaliczony ✅':`Cel: ${S.goalQ} pytań dziennie.`}</p><div class="bar"><i style="width:${pct}%"></i></div></div></div>
+  ${calCard()}
   <div class="card"><div class="row"><h2 style="margin:0">Poziom ${l} · ${r.t}</h2><span class="sp"></span><b style="color:var(--blue)">${S.xp} XP</b></div><div class="bar" style="margin:10px 0"><i style="width:${nx?Math.min(100,(S.xp-r.xp)/(nx.xp-r.xp)*100):100}%"></i></div><div class="row"><span class="sm" style="color:var(--mut)">${nx?`Do poziomu ${l+1} brakuje ${nx.xp-S.xp} XP`:'Najwyższy poziom'}</span><span class="sp"></span><a href="#" data-a="levels" style="color:var(--link);font-weight:700;font-size:14px">Wszystkie poziomy ›</a></div></div>
   ${accessCard()}
   ${topicSel()}
@@ -273,9 +278,30 @@ function vStats(){
   <div class="card"><h2>Pytania dodatkowe</h2><p class="sm" style="margin:0">Odpowiedzi: ${te[0]} · poprawne: ${te[1]}</p></div>
   <div class="card"><h2>Egzaminy próbne</h2><p class="sm" style="margin:0">Zaliczone (≥56%): ${S.examsPassed} · rekord: ${S.bestExam?S.bestExam+'%':'brak'}</p></div>`;
 }
+
+const MN=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+function calCard(){
+  const now=new Date(),b=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=b.getFullYear(),m=b.getMonth(),dim=new Date(y,m+1,0).getDate(),lead=(b.getDay()+6)%7,tk=today();
+  let hit=0,act=0,cells='';
+  for(let i=0;i<lead;i++)cells+='<i></i>';
+  for(let d=1;d<=dim;d++){
+    const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),dd=S.days[k],ok=dd&&dd.hit,fr=S.frozen.includes(k),an=dd&&dd.answered>0;
+    if(ok)hit++;if(an||ok)act++;
+    cells+=`<button class="cd${ok?' hit':fr?' fr':an?' an':''}${k===tk?' td':''}${k===calSel?' sel':''}" data-a="calday" data-v="${k}" aria-label="${d} ${MN[m]}">${d}</button>`;
+  }
+  let det='';
+  if(calSel&&calSel.slice(0,7)===y+'-'+String(m+1).padStart(2,'0')){
+    const dd=S.days[calSel],dp=calSel.split('-'),lb=+dp[2]+' '+MN[+dp[1]-1].toLowerCase();
+    det=dd&&(dd.answered||dd.hit)?`<p class="sm" style="margin:10px 0 0"><b>${lb}:</b> ${dd.hit?'cel zaliczony ✅':'cel niezaliczony'} · odpowiedzi: ${dd.answered||0}${dd.answered?' ('+Math.round((dd.correct||0)/dd.answered*100)+'% poprawnych)':''} · nowe pytania: ${(dd.uniq||[]).length} · ⭐ ${dd.xp||0} XP</p>`:`<p class="sm" style="margin:10px 0 0"><b>${lb}:</b> ${S.frozen.includes(calSel)?'seria uratowana zamrożeniem ❄️':'brak nauki tego dnia'}</p>`;
+  }
+  return `<div class="card"><div class="row"><button class="cn" data-a="calprev" aria-label="Poprzedni miesiąc">‹</button><h2 style="margin:0;flex:1;text-align:center">${MN[m]} ${y}</h2><button class="cn" data-a="calnext" aria-label="Następny miesiąc"${calOff>=0?' disabled':''}>›</button></div>
+  <div class="cg"><b>Pn</b><b>Wt</b><b>Śr</b><b>Cz</b><b>Pt</b><b>So</b><b>Nd</b>${cells}</div>
+  <p class="sm" style="margin:10px 0 0">W tym miesiącu: cel zaliczony ${hit} ${hit===1?'dzień':'dni'}, nauka w ${act} ${act===1?'dniu':'dniach'}. <span class="lg"><i class="cd hit"></i> cel <i class="cd an"></i> nauka <i class="cd fr"></i> zamrożenie</span></p>${det}</div>`;
+}
 function vProfile(){
   const l=level(S.xp),r=LV[l-1],nx=LV[l];
   let acc;
+  const rc=recov?`<div class="card"><h2>Ustaw nowe hasło</h2><p class="sm">Wpisz nowe hasło (min. 8 znaków).</p><input id="npw" type="password" autocomplete="new-password" placeholder="Nowe hasło" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;margin-bottom:10px"><button class="big" data-a="setpw">Zapisz hasło</button></div>`:'';
   if(!sb)acc=`<div class="card"><h2>Tryb lokalny</h2><p class="sm" style="margin:0">Konta nie są skonfigurowane. Nauka działa lokalnie w tej przeglądarce.</p></div>`;
   else if(user)acc=`<div class="card"><h2>Konto</h2><p>${esc(user.email)}</p><p class="sm">Konto synchronizuje postęp między stroną a iPhonem i przechowuje Twój dostęp PRO. Nowe konto ma 3 dni PRO za darmo.</p><div class="row"><button class="g" data-a="sync">Synchronizuj teraz</button><button class="g" data-a="logout">Wyloguj</button></div><p class="sm" style="margin:12px 0 0"><a href="#" data-a="delacc" style="color:#c0392b">Usuń konto</a></p></div>`;
   else acc=`<div class="card"><h2 id="authT">${authMode==='login'?'Zaloguj się':'Załóż konto'}</h2><p class="sm">Jedno konto na stronie i w aplikacji na iPhone'a. Konto jest darmowe i daje 3 dni PRO na próbę. Bez konta postęp zapisuje się tylko w tej przeglądarce.</p><input id="em" type="email" autocomplete="email" placeholder="E-mail"><input id="pw" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" placeholder="Hasło (min. 8 znaków)"><div class="row"><button id="go" data-a="auth">${authMode==='login'?'Zaloguj':'Zarejestruj'}</button><button class="g" data-a="swap">${authMode==='login'?'Załóż konto':'Mam już konto'}</button><span class="sp"></span>${authMode==='login'?'<button class="g" data-a="reset">Nie pamiętam hasła</button>':''}</div></div>`;
@@ -285,7 +311,7 @@ function vProfile(){
     :`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm">${inTrial()?'Masz 3 dni PRO na próbę ('+trialLeft()+' '+(trialLeft()==1?'dzień':'dni')+' do końca). ':''}PRO to brak limitu ${FREE} pytań dziennie, statystyki i tryb egzaminu, wyjaśnienia do pytań oraz fiszki. Działa na stronie i w aplikacji, na tym samym koncie. Ceny brutto w PLN.${pendingPay?' <b>Płatność czeka na potwierdzenie.</b>':''}</p><div class="plans" id="plans"></div></div>`}
   else if(sb)prem=`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm" style="margin:0">Załóż konto, a dostaniesz 3 dni PRO za darmo. PRO zdejmuje limit pytań i odblokowuje statystyki, tryb egzaminu i wyjaśnienia.</p></div>`;
   return `<h1>Profil</h1><div class="card row"><img src="img/hero.png" width="64" height="64" alt=""><div><h2 style="margin:0">Poziom ${l} · ${r.t}</h2><span class="sm" style="color:var(--mut)">${S.xp} XP${nx?' · do następnego poziomu '+(nx.xp-S.xp):''}</span></div></div>
-  ${acc}${prem}
+  ${rc}${acc}${prem}
   <div class="card"><h2>Dzienny cel</h2><div class="row"><span>Pytania dziennie: <b>${S.goalQ}</b></span><span class="sp"></span><button class="g" data-a="goal" data-v="-5">−</button><button class="g" data-a="goal" data-v="5">+</button></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><label class="sm" for="exd">Data LEK</label><input id="exd" type="date" value="${S.exam}" data-a="exd"></div>
   <p class="sm" style="text-align:center"><a href="prywatnosc.html" style="color:var(--link)">Prywatność</a> · <a href="regulamin.html" style="color:var(--link)">Regulamin</a> · <a href="mailto:kontakt@leknablache.com" style="color:var(--link)">kontakt@leknablache.com</a></p>`;
 }
@@ -298,6 +324,10 @@ function levelsModal(){
 function act(a,v){
   switch(a){
     case 'prem':setTab('profile');break;
+    case 'calprev':calOff--;calSel='';render();break;
+    case 'calnext':if(calOff<0){calOff++;calSel=''}render();break;
+    case 'calday':calSel=calSel===v?'':v;render();break;
+    case 'setpw':{const np=($('npw')||{}).value||'';if(np.length<8){msg('Hasło musi mieć co najmniej 8 znaków.');break}sb.auth.updateUser({password:np}).then(({error})=>{if(error){msg('Nie udało się zmienić hasła. Poproś o nowy link.');return}recov=false;msg('Hasło zmienione. Jesteś zalogowany.');render()});break}
     case 'levels':levelsModal();break;
     case 'next':{const l=nextLesson(topic);l&&startLesson(l)}break;
     case 'quick':startQuick();break;
@@ -494,10 +524,11 @@ function renderAns(){
     return{id:d,lessons,total:dq.length}});
   $('loading').hidden=true;$('view').hidden=false;$('tabs').hidden=false;
   const qp=new URLSearchParams(location.search);
+  if(/error_code=otp_expired|error=access_denied/.test(location.hash)){tab='profile';setTimeout(()=>msg('Ten link wygasł albo został już użyty. Poproś o nowy w oknie logowania („Nie pamiętam hasła”) i otwórz go tylko raz.'),300)}
   if(configured()&&typeof supabase!=='undefined'){
     sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
     sb.auth.onAuthStateChange(async(ev)=>{
-      if(ev==='PASSWORD_RECOVERY'){const np=prompt('Nowe hasło (min. 8 znaków):');if(np&&np.length>=8){const {error}=await sb.auth.updateUser({password:np});msg(error?'Nie udało się zmienić hasła.':'Hasło zmienione.')}}
+      if(ev==='PASSWORD_RECOVERY'){recov=true;tab='profile';render()}
     });
     const {data}=await sb.auth.getSession();user=data.session?data.session.user:null;
     if(user){await loadAccess();await sync()}
