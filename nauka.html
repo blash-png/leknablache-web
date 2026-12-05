@@ -74,6 +74,14 @@ button.big{width:100%;padding:15px;font-size:17px}
 .cd{border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:10px;aspect-ratio:1;font:600 13px Inter,sans-serif;cursor:pointer;padding:0}.cd.an{background:var(--soft)}.cd.hit{background:var(--ok);border-color:var(--ok);color:#fff}.cd.fr{background:var(--blue);border-color:var(--blue);color:#fff}.cd.td{outline:2px solid var(--gold);outline-offset:1px}.cd.sel{box-shadow:0 0 0 2px var(--link)}
 .cn{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;width:40px;height:40px;font-size:22px;cursor:pointer}.cn:disabled{opacity:.35;cursor:default}
 .lg{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:4px}.lg .cd{display:inline-block;width:12px;height:12px;aspect-ratio:auto;border-radius:4px;cursor:default;vertical-align:middle}
+.fxp{position:fixed;left:50%;bottom:52%;transform:translateX(-50%);font:800 28px Inter,sans-serif;color:var(--ok);text-shadow:0 2px 0 rgba(0,0,0,.12);pointer-events:none;z-index:99;animation:fxup 1s ease-out forwards}
+@keyframes fxup{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
+.fxt{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:var(--blue);color:#fff;border-radius:18px;padding:12px 22px;font:800 22px Inter,sans-serif;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.25);pointer-events:none;z-index:100;animation:fxpop 1.5s ease-out forwards}.fxt small{display:block;font:600 13px Inter,sans-serif;opacity:.9;margin-top:2px}.fxt.cmb{background:#E8590C}.fxt.goal{background:var(--ok)}.fxt.lvl{background:#7C4DFF}
+@keyframes fxpop{0%{opacity:0;transform:translate(-50%,-10px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.12)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px) scale(1)}}
+.fxc{position:fixed;inset:0;pointer-events:none;z-index:101}
+.shk{animation:fxshk .4s}@keyframes fxshk{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.res img{animation:fxbn .9s cubic-bezier(.3,1.6,.5,1)}@keyframes fxbn{0%{transform:scale(.4) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.fxp,.fxt,.shk,.res img{animation:none!important}}
 </style>
 </head>
 <body>
@@ -312,6 +320,7 @@ function vProfile(){
   else if(sb)prem=`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm" style="margin:0">Załóż konto, a dostaniesz 3 dni PRO za darmo. PRO zdejmuje limit pytań i odblokowuje statystyki, tryb egzaminu i wyjaśnienia.</p></div>`;
   return `<h1>Profil</h1><div class="card row"><img src="img/hero.png" width="64" height="64" alt=""><div><h2 style="margin:0">Poziom ${l} · ${r.t}</h2><span class="sm" style="color:var(--mut)">${S.xp} XP${nx?' · do następnego poziomu '+(nx.xp-S.xp):''}</span></div></div>
   ${rc}${acc}${prem}
+  <div class="card"><h2>Efekty</h2><div class="row"><span>Dźwięki i wibracje</span><span class="sp"></span><button class="g" data-a="fxsnd">${FXP.snd?'Włączone':'Wyłączone'}</button></div><div class="row" style="margin-top:10px"><span>Animacje i konfetti</span><span class="sp"></span><button class="g" data-a="fxanim">${FXP.anim?'Włączone':'Wyłączone'}</button></div></div>
   <div class="card"><h2>Dzienny cel</h2><div class="row"><span>Pytania dziennie: <b>${S.goalQ}</b></span><span class="sp"></span><button class="g" data-a="goal" data-v="-5">−</button><button class="g" data-a="goal" data-v="5">+</button></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><label class="sm" for="exd">Data LEK</label><input id="exd" type="date" value="${S.exam}" data-a="exd"></div>
   <p class="sm" style="text-align:center"><a href="prywatnosc.html" style="color:var(--link)">Prywatność</a> · <a href="regulamin.html" style="color:var(--link)">Regulamin</a> · <a href="mailto:kontakt@leknablache.com" style="color:var(--link)">kontakt@leknablache.com</a></p>`;
 }
@@ -324,6 +333,8 @@ function levelsModal(){
 function act(a,v){
   switch(a){
     case 'prem':setTab('profile');break;
+    case 'fxsnd':FXP.snd=!FXP.snd;FXsave();if(FXP.snd)sfx('ok',1);render();break;
+    case 'fxanim':FXP.anim=!FXP.anim;FXsave();if(FXP.anim)confetti(60);render();break;
     case 'calprev':calOff--;calSel='';render();break;
     case 'calnext':if(calOff<0){calOff++;calSel=''}render();break;
     case 'calday':calSel=calSel===v?'':v;render();break;
@@ -434,12 +445,47 @@ function sact(a,v){
     case 'dzA':s.dz=+v;buildAns();break;
   }
 }
+
+/* ===== EFEKTY: dźwięki, animacje, konfetti (syntezowane, bez plików) ===== */
+const FXK='lnb_fx';let FXP={snd:true,anim:true};
+try{const o=JSON.parse(localStorage.getItem(FXK)||'null');if(o)FXP=Object.assign(FXP,o)}catch(e){}
+const FXsave=()=>{try{localStorage.setItem(FXK,JSON.stringify(FXP))}catch(e){}};
+const reduced=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+let AC=null;
+function ac(){if(!FXP.snd)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,dur,type,vol,f2){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';const t=c.currentTime+t0;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.18,t+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02)}
+const SND={
+  ok(n){const b=[523.25,587.33,659.25,783.99,880][Math.min(4,Math.max(0,(n||1)-1)%5)];tone(b,0,.13,'triangle',.2);tone(b*1.5,.09,.2,'triangle',.18)},
+  bad(){tone(220,0,.22,'sawtooth',.12,150);tone(165,.12,.28,'sawtooth',.1,110)},
+  combo(){[659.25,783.99,987.77,1318.5].forEach((f,i)=>tone(f,i*.07,.16,'square',.09))},
+  done(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.1,.22,'triangle',.2));tone(1318.5,.42,.45,'triangle',.18)},
+  level(){[392,523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,i*.09,.25,'triangle',.2));tone(1568,.6,.6,'sine',.16)},
+  tap(){tone(660,0,.05,'square',.05)}
+};
+const sfx=(n,a)=>{try{SND[n]&&SND[n](a)}catch(e){}};
+function buzz(p){try{FXP.snd&&navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function toast(html,cls){if(!FXP.anim||reduced())return;const d=document.createElement('div');d.className='fxt '+(cls||'');d.innerHTML=html;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+function xpPop(n){if(!FXP.anim||reduced()||!n)return;const d=document.createElement('div');d.className='fxp';d.textContent='+'+n+' XP';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}
+function shake(){if(!FXP.anim||reduced())return;const e=$('sessIn');if(!e)return;e.classList.remove('shk');void e.offsetWidth;e.classList.add('shk')}
+function confetti(n){if(!FXP.anim||reduced())return;const cv=document.createElement('canvas');cv.className='fxc';cv.width=innerWidth;cv.height=innerHeight;document.body.appendChild(cv);const x=cv.getContext('2d'),C=['#FFD23F','#2B6BE0','#14742F','#FF6B6B','#7C4DFF','#00BCD4'],P=[];for(let i=0;i<(n||120);i++)P.push({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:C[i%C.length]});let t0=null;(function f(t){t0=t0||t;x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.vx*=.992;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(t-t0<2600)requestAnimationFrame(f);else cv.remove()})(performance.now())}
+window.__lv=0;
+function lvCheck(){const l=level(S.xp);if(!window.__lv){window.__lv=l;return}if(l>window.__lv){window.__lv=l;setTimeout(()=>{sfx('level');buzz([30,40,30,40,80]);confetti(180);toast('⭐ Poziom '+l+'!<small>'+(LV[l-1]?LV[l-1].t:'')+'</small>','lvl')},450)}}
+function fxAnswer(ok,first,g,reached){
+  const s=sess;if(!s)return;
+  if(ok){s.combo=(s.combo||0)+(first?1:0);sfx('ok',s.combo);buzz(18);xpPop(g);
+    if(first&&s.combo>=3&&s.combo%5===3||first&&s.combo>=5&&s.combo%5===0){setTimeout(()=>{sfx('combo');toast('🔥 '+s.combo+' z rzędu!','cmb')},260)}}
+  else{s.combo=0;sfx('bad');buzz([60,40,60]);shake()}
+  if(reached)setTimeout(()=>{sfx('done');buzz([40,50,40,50,120]);confetti(150);toast('🎯 Cel dnia zaliczony!<small>+30 XP</small>','goal')},500);
+  lvCheck();
+}
+function fxFinish(good){setTimeout(()=>{sfx('done');if(good){buzz([40,50,40,50,120]);confetti(200)}},250);lvCheck();
+  document.querySelectorAll('#sessIn .stat b').forEach(b=>{const m=/^\+?(\d+)(%?)$/.exec(b.textContent.trim());if(!m||!FXP.anim||reduced())return;const end=+m[1],pre=b.textContent.trim()[0]==='+'?'+':'',suf=m[2],t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);b.textContent=pre+Math.round(end*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(f)})(t0)})}
 function check(){
   const s=sess,q=cur(),ok=s.sel===q.a,first=s.first[q.id]==null;
   if(first){s.first[q.id]=ok;if(!ok)s.err++}
-  record(q.id,ok,first);
+  const reached=record(q.id,ok,first);
   const g=ok?(first?10:5):0;if(g){addXP(g);s.xp+=g}
-  s.checked=true;save();renderQ();
+  s.checked=true;save();renderQ();fxAnswer(ok,first,g,reached);
 }
 function nextQ(){
   const s=sess;
@@ -460,7 +506,7 @@ function finish(limited){
     $('sessIn').innerHTML=`<div class="top2"><button class="x" data-a="close">✕</button><h2 style="margin:0">${esc(s.title)}</h2></div><div class="res"><div class="big" style="color:${pc>=56?'var(--ok)':'var(--bad)'}">${pc}%</div><p>${ok} z ${n} poprawnych · ${pc>=56?'zaliczone (próg 56%)':'poniżej progu 56%'}</p><p class="sm">+${bonus} XP</p></div>
     ${wrong.length?`<h2>Do poprawy (${wrong.length})</h2>`+wrong.map(id=>{const q=byId[id];return `<div class="card"><div class="tag">${esc(label(q))}</div><p style="color:var(--tx);font-weight:700;white-space:pre-line">${esc(q.q)}</p><p class="sm" style="margin:0">Twoja odpowiedź: ${s.answers[id]!=null?'ABCDE'[s.answers[id]]+'. '+esc(q.o[s.answers[id]]):'brak'}<br><b style="color:var(--ok)">Poprawna: ${'ABCDE'[q.a]}. ${esc(q.o[q.a])}</b></p>${q.w?`<p class="sm" style="margin:6px 0 0">${esc(q.w)}</p>`:''}</div>`}).join(''):''}
     <button class="big" data-a="close">Gotowe</button>`;
-    $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v));return;
+    $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v));fxFinish(pc>=56);return;
   }
   const n=s.total,errs=s.err;let stars=errs===0?3:errs<=2?2:1,bonus=0;
   if(s.kind==='lesson'&&!limited){bonus=15+(stars===3?15:0);S.done[s.lesson.id]=Math.max(S.done[s.lesson.id]||0,stars);day().lessons++}
@@ -471,7 +517,7 @@ function finish(limited){
   <div class="stats3"><div class="stat"><b>+${s.xp}</b><span>XP</span></div><div class="stat"><b>${Math.round((n-errs)/Math.max(1,n)*100)}%</b><span>bez błędu</span></div><div class="stat"><b>${Math.max(1,Math.round((Date.now()-s.start)/60000))} min</b><span>czas</span></div></div>
   <div class="card"><h2>${d.hit?'Cel dnia zaliczony ✅':'Cel dnia: '+d.uniq.length+' / '+S.goalQ}</h2><div class="bar"><i style="width:${Math.min(100,d.uniq.length/S.goalQ*100)}%"></i></div><p class="sm" style="margin:8px 0 0">Seria: ${streak()} dni 🔥</p></div>
   <button class="big" data-a="close">Gotowe</button>`;
-  $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v));
+  $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v));fxFinish(!limited&&errs<=Math.floor(n*.3));
 }
 
 /* ---------- fiszki i same odpowiedzi ---------- */
