@@ -18,6 +18,8 @@ const files = [
 ];
 for (const f of files) cpSync(join(site, f), join(www, f));
 cpSync(join(site, 'nauka'), join(www, 'nauka'), { recursive: true });
+// Lokalne biblioteki i czcionki strony (jeśli są), np. vendor/supabase-js-*.js i fonts/.
+for (const d of ['vendor', 'fonts']) if (existsSync(join(site, d))) cpSync(join(site, d), join(www, d), { recursive: true });
 mkdirSync(join(www, 'img'), { recursive: true });
 for (const f of ['logo.png', 'favicon.png', 'hero.png']) cpSync(join(site, 'img', f), join(www, 'img', f));
 if (existsSync(join(site, 'img', 'q'))) cpSync(join(site, 'img', 'q'), join(www, 'img', 'q'), { recursive: true });
@@ -26,7 +28,7 @@ if (existsSync(join(site, 'img', 'q'))) cpSync(join(site, 'img', 'q'), join(www,
 cpSync(join(app, 'node_modules/@supabase/supabase-js/dist/umd/supabase.js'), join(www, 'supabase.min.js'));
 let html = readFileSync(join(www, 'nauka.html'), 'utf8');
 html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+"><\/script>/, '<script src="supabase.min.js"></script>');
-if (!html.includes('src="supabase.min.js"')) throw new Error('Nie znaleziono skryptu Supabase w nauka.html');
+if (!html.includes('src="supabase.min.js"') && !/src="vendor\/supabase-js[^"]*"/.test(html)) throw new Error('Nie znaleziono skryptu Supabase w nauka.html');
 writeFileSync(join(www, 'nauka.html'), html);
 writeFileSync(join(www, 'index.html'), html); // Capacitor startuje od index.html
 console.log('Skopiowano web-appkę do', www);
