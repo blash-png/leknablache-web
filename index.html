@@ -5,96 +5,156 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LEK Na Blachę – nauka do LEK na iPhonie</title>
 <meta name="description" content="Aplikacja na iPhone'a do nauki do Lekarskiego Egzaminu Końcowego: pytania z bazy CEM, lekcje, fiszki, symulacja egzaminu i dzienny cel nauki. Darmowy limit i wersja PRO.">
+<meta name="theme-color" content="#091630">
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script>if(/type=recovery|error_code=|[?&]code=/.test(location.hash+location.search))location.replace('nauka.html'+location.search+location.hash)</script>
 </head>
-<body>
-<div class="w">
+<body class="home">
 
+<div class="top">
+<div class="in">
 <nav>
   <a class="b" href="index.html"><img src="img/logo.png" alt="">LEK Na Blachę</a>
-  <div class="links"><a class="h" href="#funkcje">Funkcje</a><a class="h" href="#faq">Pytania</a><a class="h" href="#kontakt">Kontakt</a><a class="login" href="nauka.html?login=1">Zaloguj się</a></div>
+  <div class="links"><span class="cd" id="cd" hidden>LEK za <b id="dni">…</b> <span id="dni-w">dni</span></span><a class="h" href="#funkcje">Funkcje</a><a class="h" href="#cennik">Cennik</a><a class="h" href="#faq">Pytania</a><a class="login" href="nauka.html?login=1">Zaloguj się</a></div>
 </nav>
 
 <header class="hero">
   <div>
-    <h1>Ucz się do LEK <em>codziennie i bez chaosu</em></h1>
-    <p>Pytania z bazy CEM, lekcje, fiszki i symulacja egzaminu w jednym miejscu. Zacznij na komputerze, kontynuuj na iPhonie na tym samym koncie.</p>
+    <h1><span>LEK zdasz</span><span>pytanie</span><span>po pytaniu.</span></h1>
+    <p class="sub">Baza CEM, powtórki rozłożone w czasie i symulacja egzaminu w jednym miejscu. Zacznij na komputerze, kontynuuj na iPhonie na tym samym koncie.</p>
     <div class="stores">
-      <a class="btn" href="nauka.html?register=1">Załóż konto</a>
+      <a class="btn gold" href="https://apps.apple.com/pl/app/lek-na-blach%C4%99/id6841696525">Pobierz w App Store</a>
       <a class="btn sec" href="nauka.html">Ucz się w przeglądarce</a>
-      <a class="btn" href="https://apps.apple.com/pl/app/lek-na-blach%C4%99/id6841696525">Pobierz w App Store</a>
     </div>
-    <p class="note">Nauka w przeglądarce działa od razu, także bez konta. Konto jest darmowe i na start daje 3 dni PRO. LEK odbędzie się 20 lutego 2027.</p>
+    <p class="note">Nauka w przeglądarce działa od razu, także bez konta. <a href="nauka.html?register=1">Załóż darmowe konto</a> i dostań 3 dni PRO na start. LEK odbędzie się 20 lutego 2027.</p>
   </div>
-  <div class="m"><img src="img/hero.png" alt="Maskotka aplikacji, błazen mrugający okiem" width="300" height="300"></div>
+
+  <div class="qwrap">
+    <img class="mascot" src="img/hero.png" alt="" width="92" height="95">
+    <div class="q" id="q" aria-label="Przykładowe pytanie z aplikacji">
+      <div class="mt"><span>Pytanie z aplikacji · Bioetyka</span><i>LEK-J-2020</i></div>
+      <p class="qt" id="qt">Lekarz nie jest uprawniony do udzielenia informacji o stanie zdrowia nieprzytomnej pacjentki (w wieku 54 lat):</p>
+      <div class="warn" id="warn"><span aria-hidden="true">⚠</span><span>W pytaniu jest przeczenie. Szukasz odpowiedzi, która do niego <u>nie</u> pasuje.</span></div>
+      <ol id="opts">
+        <li><button type="button"><b>A</b><span>wnuczce tej pacjentki.</span></button></li>
+        <li><button type="button"><b>B</b><span>synowej tej pacjentki.</span></button></li>
+        <li><button type="button"><b>C</b><span>mężowi tej pacjentki.</span></button></li>
+        <li><button type="button"><b>D</b><span>kuzynowi tej pacjentki.</span></button></li>
+        <li><button type="button"><b>E</b><span>konkubentowi tej pacjentki.</span></button></li>
+      </ol>
+      <div class="fb" id="fb" role="status" aria-live="polite"><strong id="fbt">Do zapamiętania</strong><span>Osoba bliska: małżonek, krewny do II stopnia, osoba wskazana przez pacjenta.</span></div>
+      <button type="button" class="again" id="again">Spróbuj jeszcze raz</button>
+    </div>
+  </div>
 </header>
 
-<div class="count" role="status">
-  <b id="dni">…</b>
-  <span id="dni-t">dni do LEK, który odbędzie się 20 lutego 2027</span>
+<div class="facts" aria-label="Zawartość aplikacji">
+  <div><b>3 052</b><span>pytania z bazy CEM</span></div>
+  <div><b>498</b><span>pytań treningowych</span></div>
+  <div><b>10</b><span>działów egzaminu</span></div>
+  <div><b>20</b><span>pytań dziennie za darmo</span></div>
+</div>
+</div>
 </div>
 
 <section id="funkcje">
-  <h2>Najważniejsze funkcje</h2>
-  <p class="lead">Wszystko, czego potrzebujesz do systematycznej nauki do LEK, w jednej aplikacji.</p>
-  <div class="feat">
-    <article><img src="img/lekcje.png" alt=""><h3>Lekcje i powtórki</h3><p>Nauka według działów, powtórki rozłożone w czasie i pytania, które wracają, dopóki ich nie opanujesz.</p></article>
-    <article><img src="img/uzupelnienie.png" alt=""><h3>Szybkie uzupełnienie</h3><p>Po odpowiedzi dostajesz krótkie wyjaśnienie i punkt „Do zapamiętania". Przy pytaniach z przeczeniem aplikacja ostrzega, że szukasz błędnej odpowiedzi.</p></article>
-    <article><img src="img/symulacja.png" alt=""><h3>Symulacja egzaminu</h3><p>Zestawy w formie zbliżonej do LEK, z podsumowaniem wyniku i listą pytań do poprawy.</p></article>
+<div class="in">
+  <h2>Wszystko do nauki do LEK, w jednej aplikacji</h2>
+  <p class="lead">Uczysz się według działów, wracasz do tego, czego nie pamiętasz, a przed egzaminem sprawdzasz się na pełnych zestawach.</p>
+  <div class="bento">
+    <article class="w3 navy"><img src="img/symulacja.png" alt=""><h3>Symulacja egzaminu</h3><p>Zestawy w formie zbliżonej do LEK, z podsumowaniem wyniku i listą pytań do poprawy.</p></article>
+    <article class="w3"><img src="img/lekcje.png" alt=""><h3>Lekcje i powtórki</h3><p>Nauka według działów, powtórki rozłożone w czasie i pytania, które wracają, dopóki ich nie opanujesz.</p></article>
+    <article class="yel"><img src="img/uzupelnienie.png" alt=""><h3>Szybkie uzupełnienie</h3><p>Po odpowiedzi dostajesz krótkie wyjaśnienie i punkt „Do zapamiętania". Przy pytaniach z przeczeniem aplikacja ostrzega, że szukasz błędnej odpowiedzi.</p></article>
     <article><img src="img/fiszki.png" alt=""><h3>Fiszki</h3><p>Talie po 30 kart z dużą czcionką. Odwracasz kartę, zaznaczasz „Znam" albo „Jeszcze raz".</p></article>
     <article><img src="img/odpowiedzi.png" alt=""><h3>Same odpowiedzi</h3><p>Tryb do kucia samych odpowiedzi. Możesz zasłonić odpowiedź, filtrować po dziale i oznaczać, co już znasz.</p></article>
-    <article><img src="img/widzety.png" alt=""><h3>Widżety i Dynamiczna Wyspa</h3><p>Seria dni nauki na ekranie głównym i ekranie blokady. Podczas sesji postęp widać też w Dynamicznej Wyspie.</p></article>
+    <article class="w6"><img src="img/widzety.png" alt=""><div><h3>Widżety i Dynamiczna Wyspa</h3><p>Seria dni nauki na ekranie głównym i ekranie blokady. Podczas sesji postęp widać też w Dynamicznej Wyspie.</p></div></article>
   </div>
+</div>
 </section>
 
 <!-- Zrzuty ekranu: wgraj pliki img/ekran-1.png ... img/ekran-6.png, sekcja pokaże się sama -->
-<section id="ekrany">
+<section id="ekrany" style="padding-top:0">
+<div class="in">
   <h2>Jak to wygląda</h2>
   <div class="shots" id="shots"></div>
+</div>
 </section>
 
-<section id="cennik">
-  <h2>Za darmo i PRO</h2>
-  <p class="lead">Za darmo: 20 pytań dziennie z bazy CEM, lekcje, powtórki, widżety i synchronizacja postępu. PRO: bez limitu pytań, statystyki i szacowany wynik, symulacja LEK i próbne egzaminy, wyjaśnienia do pytań, fiszki i tryb „Same odpowiedzi”. Każde nowe konto dostaje 3 dni PRO na próbę, bez karty. Bez reklam.</p>
-  <p class="lead" style="margin-top:12px"><b>1 miesiąc 29,99 zł · 3 miesiące 69,99 zł · 6 miesięcy 119,99 zł · 12 miesięcy 179,99 zł.</b> Na stronie płacisz kartą przez Stripe (jednorazowo, bez automatycznego odnawiania). W aplikacji na iPhone'a kupujesz subskrypcję przez Apple, która odnawia się automatycznie, dopóki jej nie anulujesz w ustawieniach Apple ID. To samo konto działa w obu miejscach.</p>
+<section id="cennik" class="dark">
+<div class="in pricing">
+  <div>
+    <h2>Za darmo i PRO</h2>
+    <p class="lead" style="margin-bottom:0">Za darmo: 20 pytań dziennie z bazy CEM, lekcje, powtórki, widżety i synchronizacja postępu. Każde nowe konto dostaje 3 dni PRO na próbę, bez karty. Bez reklam.</p>
+    <ul class="incl">
+      <li>Bez limitu pytań</li>
+      <li>Statystyki i szacowany wynik</li>
+      <li>Symulacja LEK i próbne egzaminy</li>
+      <li>Wyjaśnienia do pytań</li>
+      <li>Fiszki i tryb „Same odpowiedzi”</li>
+    </ul>
+  </div>
+  <div>
+    <div class="plans">
+      <div class="plan"><span class="t">1 miesiąc</span><span class="p">29,99 <small>zł</small></span><span class="pm"><span>Na spróbowanie</span><span>29,99 zł / miesiąc</span></span></div>
+      <div class="plan"><span class="t">3 miesiące</span><span class="p">69,99 <small>zł</small></span><span class="pm"><span></span><span>23,33 zł / miesiąc</span></span></div>
+      <div class="plan"><span class="t">6 miesięcy</span><span class="p">119,99 <small>zł</small></span><span class="pm"><span></span><span>20,00 zł / miesiąc</span></span></div>
+      <div class="plan best"><span class="t">12 miesięcy<span class="tag">Najniższa cena za miesiąc</span></span><span class="p">179,99 <small>zł</small></span><span class="pm"><span></span><span>15,00 zł / miesiąc</span></span></div>
+    </div>
+    <p class="fine">Na stronie płacisz kartą przez Stripe (jednorazowo, bez automatycznego odnawiania). W aplikacji na iPhone'a kupujesz subskrypcję przez Apple, która odnawia się automatycznie, dopóki jej nie anulujesz w ustawieniach Apple ID. To samo konto działa w obu miejscach.</p>
+  </div>
+</div>
 </section>
 
 <section class="faq" id="faq">
-  <h2 style="margin-bottom:16px">Pytania i odpowiedzi</h2>
+<div class="in faq-wrap">
+  <h2 style="margin-bottom:20px">Pytania i odpowiedzi</h2>
   <details><summary>Ile kosztuje aplikacja?</summary><p>Podstawowa nauka jest darmowa (20 pytań dziennie). PRO bez limitu kosztuje od 29,99 zł za miesiąc, a każde nowe konto ma 3 dni PRO na próbę. Szczegóły są w sekcji cennika.</p></details>
   <details><summary>Czy aplikacja działa na Androidzie?</summary><p>Na razie powstaje wersja na iPhone'a. Wersja na Androida jest w planach.</p></details>
   <details><summary>Skąd są pytania?</summary><p>Pytania pochodzą z bazy CEM i są tak oznaczone w aplikacji.</p></details>
   <details><summary>Czy wyjaśnienia są sprawdzone merytorycznie?</summary><p>Wyjaśnienia są dodawane stopniowo. Te, które nie zostały jeszcze sprawdzone, mają w aplikacji oznaczenie „Treść do weryfikacji merytorycznej". Przed egzaminem sprawdzaj kluczowe informacje w aktualnych wytycznych.</p></details>
   <details><summary>Czy aplikacja zbiera moje dane?</summary><p>Konto jest opcjonalne. Bez konta postęp nauki jest zapisywany tylko na Twoim telefonie. Jeśli założysz konto (e-mail i hasło), postęp synchronizuje się między aplikacją a stroną. Konto możesz w każdej chwili usunąć w aplikacji lub na stronie. Szczegóły są w <a href="prywatnosc.html">polityce prywatności</a>.</p></details>
-</section>
-
-<section id="kontakt">
-  <h2>Kontakt</h2>
-  <p class="lead">Znalazłeś błąd w pytaniu, masz pomysł albo potrzebujesz pomocy z kontem? Napisz, odpowiemy.</p>
-  <p><a class="btn" href="mailto:kontakt@leknablache.com">kontakt@leknablache.com</a></p>
-</section>
-
-<footer>
-  <span>LEK Na Blachę. <a href="mailto:kontakt@leknablache.com">kontakt@leknablache.com</a>. Aplikacja edukacyjna, nie zastępuje podręczników ani aktualnych wytycznych klinicznych.</span>
-  <span class="fl"><a href="prywatnosc.html">Prywatność</a><a href="regulamin.html">Regulamin</a></span>
-</footer>
 </div>
+</section>
+
+<section id="kontakt" class="dark contact">
+<div class="in">
+  <h2>Znalazłeś błąd w pytaniu albo masz pomysł?</h2>
+  <p class="lead">Napisz. Pomożemy też z kontem i płatnością.</p>
+  <a class="mail" href="mailto:kontakt@leknablache.com">kontakt@leknablache.com</a>
+</div>
+</section>
+
+<div class="foot"><footer>
+  <span>LEK Na Blachę. Aplikacja edukacyjna, nie zastępuje podręczników ani aktualnych wytycznych klinicznych.</span>
+  <span class="fl"><a href="prywatnosc.html">Prywatność</a><a href="regulamin.html">Regulamin</a></span>
+</footer></div>
 
 <script>
 (function(){
   var d=Math.ceil((new Date(2027,1,20)-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);
-  var b=document.getElementById('dni'),t=document.getElementById('dni-t');
-  if(d>0){b.textContent=d;t.textContent=(d===1?'dzień':'dni')+' do LEK, który odbędzie się 20 lutego 2027'}
-  else if(d===0){b.textContent='Dziś';t.textContent='LEK. Powodzenia!'}
-  else{document.querySelector('.count').style.display='none'}
-  var box=document.getElementById('shots'),ok=0;
+  var cd=document.getElementById('cd');
+  if(d>0){document.getElementById('dni').textContent=d;document.getElementById('dni-w').textContent=d===1?'dzień':'dni';cd.hidden=false}
+  else if(d===0){cd.innerHTML='<b>Dziś LEK. Powodzenia!</b>';cd.hidden=false}
+
+  var q=document.getElementById('q'),lis=q.querySelectorAll('#opts li'),right=3;
+  lis.forEach(function(li,i){li.firstChild.addEventListener('click',function(){
+    if(q.classList.contains('done'))return;
+    q.classList.add('done');lis[right].classList.add('ok');
+    var t=document.getElementById('fbt');
+    if(i!==right){li.classList.add('no');t.textContent='Nie tym razem. Do zapamiętania'}else{t.textContent='Dobrze. Do zapamiętania'}
+  })});
+  document.getElementById('again').addEventListener('click',function(){
+    q.classList.remove('done');lis.forEach(function(l){l.classList.remove('ok','no')});
+    lis[0].firstChild.focus();
+  });
+
+  var box=document.getElementById('shots');
   for(var i=1;i<=6;i++){(function(n){var im=new Image();im.alt='Ekran aplikacji '+n;im.loading='lazy';
-    im.onload=function(){box.appendChild(im);ok++;document.getElementById('ekrany').className='on'};
+    im.onload=function(){box.appendChild(im);document.getElementById('ekrany').className='on'};
     im.src='img/ekran-'+n+'.png'})(i)}
 })();
 </script>
