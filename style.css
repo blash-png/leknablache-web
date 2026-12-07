@@ -104,7 +104,7 @@ section h2{font-size:clamp(1.9rem,3.4vw,2.7rem);max-width:18ch}
 .points .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:.88rem}
 
 /* prawdziwe ekrany */
-.shots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px 2px 12px;scrollbar-width:thin}
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:250px;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px 2px 12px;scrollbar-width:thin}
 .shots figure{margin:0;scroll-snap-align:start}
 .shots img{width:100%;height:auto;aspect-ratio:709/1495;object-fit:contain;object-position:bottom}
 .shots figcaption{margin-top:12px}.shots figcaption b{display:block;color:#fff;font-weight:650}.shots figcaption span{color:var(--mist);font-size:.92rem}
