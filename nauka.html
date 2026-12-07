@@ -181,6 +181,9 @@ svg{width:1em;height:1em;flex:none}
 <script>
 "use strict";
 const C=window.LNB,$=id=>document.getElementById(id);
+// Aplikacja na Androida (Capacitor): bez kupowania w aplikacji, PRO z konta (zasady Google Play).
+const ANDROID_APP=!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android');
+if(ANDROID_APP){const b=document.querySelector('nav.top a.b');if(b)b.removeAttribute('href')}
 const LS='lnb_web_state_v2',LS1='lnb_web_state_v1';
 const DZ=["Bioetyka i prawo medyczne","Chirurgia","Choroby wewnętrzne","Medycyna ratunkowa i IT","Medycyna rodzinna","Orzecznictwo","Pediatria","Położnictwo i ginekologia","Psychiatria","Zdrowie publiczne"];
 const DS=["Bioetyka","Chirurgia","Interna","Ratunkowa","Rodzinna","Orzecznictwo","Pediatria","Ginekologia","Psychiatria","Zdrowie_publ"];
@@ -293,7 +296,7 @@ async function loadAccess(){
   try{const {data}=await sb.from('entitlements').select('status').eq('source','stripe').eq('status','pending');pendingPay=!hasAccess&&!!(data&&data.length)}catch(e){}
 }
 async function loadPlans(){
-  const el=$('plans');if(!el||!sb)return;
+  const el=$('plans');if(!el||!sb||ANDROID_APP)return;
   const {data}=await sb.from('plans').select('*').eq('active',true).order('months');
   const m1=(data||[]).find(p=>p.months===1);
   const mon=n=>n===1?'miesiąc':n<5?'miesiące':'miesięcy';
@@ -303,6 +306,7 @@ async function loadPlans(){
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>buy(b.dataset.p));
 }
 async function buy(plan){
+  if(ANDROID_APP)return;
   if(!user){tab='profile';render();msg('Żeby kupić, zaloguj się lub załóż konto.');return}
   const {data:ses}=await sb.auth.getSession();
   const r=await fetch(C.SUPABASE_URL+'/functions/v1/create-checkout',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+ses.session.access_token},body:JSON.stringify({plan_id:plan})});
@@ -311,7 +315,7 @@ async function buy(plan){
 async function doAuth(){
   const em=$('em').value.trim(),pw=$('pw').value;if(!em||pw.length<8){msg('Podaj e-mail i hasło (min. 8 znaków).');return}
   $('go').disabled=true;msg('');
-  const redirect=location.href.split('?')[0].split('#')[0];
+  const redirect=ANDROID_APP?'https://leknablache.com/nauka.html':location.href.split('?')[0].split('#')[0];
   let r;
   if(authMode==='login')r=await sb.auth.signInWithPassword({email:em,password:pw});
   else r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:redirect}});
@@ -430,14 +434,14 @@ function vProfile(){
   const l=level(S.xp),r=LV[l-1],nx=LV[l];
   let acc;
   const rc=recov?`<div class="card"><h2>Ustaw nowe hasło</h2><p class="sm">Wpisz nowe hasło (min. 8 znaków).</p><input id="npw" type="password" autocomplete="new-password" placeholder="Nowe hasło" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;margin-bottom:10px"><button class="big" data-a="setpw">Zapisz hasło</button></div>`:'';
-  const promo=(sb&&user)?`<div class="card" id="codeCard"><h2>Wpisz kod</h2><p class="sm">Kod od nas dolicza dni PRO do Twojego konta (strona i aplikacja). Jeśli masz już PRO, dni dodają się na końcu, nic się nie skraca. Kod niczego nie kupuje.</p><div class="row" style="margin-top:8px"><input id="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Np. LEK2027" aria-label="Kod" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:600 16px Inter,sans-serif;text-transform:uppercase;margin:0"><button data-a="redeem" id="redeemBtn">Aktywuj</button></div><p class="sm" style="margin:10px 0 0">Masz kod z App Store (do subskrypcji w aplikacji na iPhone'a)? <a href="https://apps.apple.com/redeem?ctx=offercodes&id=6841696525" target="_blank" rel="noopener" style="color:var(--link)">Zrealizuj go u Apple</a>, a dostęp pojawi się na koncie po otwarciu aplikacji.</p></div>`:'';
+  const promo=(sb&&user)?`<div class="card" id="codeCard"><h2>Wpisz kod</h2><p class="sm">Kod od nas dolicza dni PRO do Twojego konta (strona i aplikacja). Jeśli masz już PRO, dni dodają się na końcu, nic się nie skraca. Kod niczego nie kupuje.</p><div class="row" style="margin-top:8px"><input id="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Np. LEK2027" aria-label="Kod" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:600 16px Inter,sans-serif;text-transform:uppercase;margin:0"><button data-a="redeem" id="redeemBtn">Aktywuj</button></div>${ANDROID_APP?'':`<p class="sm" style="margin:10px 0 0">Masz kod z App Store (do subskrypcji w aplikacji na iPhone'a)? <a href="https://apps.apple.com/redeem?ctx=offercodes&id=6841696525" target="_blank" rel="noopener" style="color:var(--link)">Zrealizuj go u Apple</a>, a dostęp pojawi się na koncie po otwarciu aplikacji.</p>`}</div>`:'';
   if(!sb)acc=`<div class="card"><h2>Tryb lokalny</h2><p class="sm" style="margin:0">Konta nie są skonfigurowane. Nauka działa lokalnie w tej przeglądarce.</p></div>`;
   else if(user)acc=`<div class="card"><h2>Konto</h2><p>${esc(user.email)}</p><p class="sm">Konto synchronizuje postęp między stroną a iPhonem i przechowuje Twój dostęp PRO. Nowe konto ma 3 dni PRO za darmo.</p><div class="row"><button class="g" data-a="sync">Synchronizuj teraz</button><button class="g" data-a="logout">Wyloguj</button></div><p class="sm" style="margin:12px 0 0"><a href="#" data-a="delacc" style="color:#c0392b">Usuń konto</a></p></div>`;
   else acc=`<div class="card"><h2 id="authT">${authMode==='login'?'Zaloguj się':'Załóż konto'}</h2><p class="sm">Jedno konto na stronie i w aplikacji na iPhone'a. Konto jest darmowe i daje 3 dni PRO na próbę. Bez konta postęp zapisuje się tylko w tej przeglądarce.</p><input id="em" type="email" autocomplete="email" placeholder="E-mail"><input id="pw" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" placeholder="Hasło (min. 8 znaków)"><div class="row"><button id="go" data-a="auth">${authMode==='login'?'Zaloguj':'Zarejestruj'}</button><button class="g" data-a="swap">${authMode==='login'?'Załóż konto':'Mam już konto'}</button><span class="sp"></span>${authMode==='login'?'<button class="g" data-a="reset">Nie pamiętam hasła</button>':''}</div></div>`;
   let prem='';
   if(sb&&user){const end=access.period_end?new Date(access.period_end).toLocaleDateString('pl-PL'):'';
-    prem=hasAccess?`<div class="card" id="premium"><h2>PRO aktywne</h2><p class="sm" style="margin:0">Masz dostęp bez limitu${end?' do '+end:''}. ${access.source==='apple'?'Subskrypcją z App Store zarządzasz w ustawieniach iPhone\'a (Apple ID, Subskrypcje).':'Płatność została zrobiona na stronie.'}</p><button class="g" style="margin-top:10px" data-a="codefocus" id="codeBtn">🎟️ Wpisz kod</button></div>`
-    :`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm">${inTrial()?'Masz 3 dni PRO na próbę ('+trialLeft()+' '+(trialLeft()==1?'dzień':'dni')+' do końca). ':''}PRO to brak limitu ${FREE} pytań dziennie, statystyki i tryb egzaminu, wyjaśnienia do pytań oraz fiszki. Działa na stronie i w aplikacji, na tym samym koncie. Ceny brutto w PLN.${pendingPay?' <b>Płatność czeka na potwierdzenie.</b>':''}</p><div class="plans" id="plans"></div><button class="big g" style="margin-top:12px" data-a="codefocus" id="codeBtn">🎟️ Wpisz kod</button></div>`}
+    prem=hasAccess?`<div class="card" id="premium"><h2>PRO aktywne</h2><p class="sm" style="margin:0">Masz dostęp bez limitu${end?' do '+end:''}. ${access.source==='apple'?'Subskrypcją z App Store zarządzasz w ustawieniach iPhone\'a (Apple ID, Subskrypcje).':(ANDROID_APP?'Dostęp jest przypisany do Twojego konta.':'Płatność została zrobiona na stronie.')}</p><button class="g" style="margin-top:10px" data-a="codefocus" id="codeBtn">🎟️ Wpisz kod</button></div>`
+    :`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm">${inTrial()?'Masz 3 dni PRO na próbę ('+trialLeft()+' '+(trialLeft()==1?'dzień':'dni')+' do końca). ':''}PRO to brak limitu ${FREE} pytań dziennie, statystyki i tryb egzaminu, wyjaśnienia do pytań oraz fiszki. Działa na stronie i w aplikacji, na tym samym koncie.${ANDROID_APP?' Jeśli masz już PRO, zaloguj się tym samym kontem, a dostęp pojawi się od razu.':' Ceny brutto w PLN.'}${pendingPay?' <b>Płatność czeka na potwierdzenie.</b>':''}</p>${ANDROID_APP?'':'<div class="plans" id="plans"></div>'}<button class="big g" style="margin-top:12px" data-a="codefocus" id="codeBtn">🎟️ Wpisz kod</button></div>`}
   else if(sb)prem=`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm" style="margin:0">Załóż konto, a dostaniesz 3 dni PRO za darmo. PRO zdejmuje limit pytań i odblokowuje statystyki, tryb egzaminu i wyjaśnienia.</p><button class="big g" style="margin-top:12px" data-a="codefocus" id="codeBtn">🎟️ Wpisz kod</button></div>`;
   return `<h1>Profil</h1><div class="card row"><img src="img/hero.png" width="64" height="64" alt=""><div><h2 style="margin:0">Poziom ${l} · ${r.t}</h2><span class="sm" style="color:var(--mut)">${S.xp} XP${nx?' · do następnego poziomu '+(nx.xp-S.xp):''}</span></div></div>
   <div class="grid2" style="margin-bottom:12px"><button class="g" data-a="tab" data-v="stats">📊 Statystyki</button><button class="g" data-a="tour" id="tourAgain">🧭 Uruchom poradnik</button></div>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LEK Na Blachę</string>
+    <string name="title_activity_main">LEK Na Blachę</string>
+    <string name="package_name">pl.leknablache.app</string>
+    <string name="custom_url_scheme">pl.leknablache.app</string>
+</resources>

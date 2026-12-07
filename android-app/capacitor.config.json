@@ -1,0 +1,11 @@
+{
+  "appId": "pl.leknablache.app",
+  "appName": "LEK Na Blachę",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0D1B2E"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "leknablache-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Aplikacja LEK Na Blachę na Androida (Capacitor) zbudowana z web-appki nauka.html",
+  "type": "module",
+  "scripts": {
+    "web": "node scripts/kopiuj-web.mjs",
+    "sync": "node scripts/kopiuj-web.mjs && cap sync android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@supabase/supabase-js": "2.58.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1"
+  }
+}
