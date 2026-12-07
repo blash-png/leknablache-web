@@ -53,8 +53,8 @@ nav .login{background:var(--royal);color:#fff!important;font-weight:650!importan
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
 .hero .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;color:var(--mist);font-size:.93rem}
 .hero .facts b{color:#fff;font-variant-numeric:tabular-nums}
-.stage{position:relative;min-height:560px}
-.stage .phone{position:absolute;right:0;top:0;width:min(290px,62%);filter:drop-shadow(0 40px 60px rgba(0,0,0,.5))}
+.stage{position:relative;min-height:500px}
+.stage .phone{position:absolute;right:0;top:0;width:min(300px,64%);filter:drop-shadow(0 40px 60px rgba(0,0,0,.5))}
 .stage .glow{position:absolute;inset:8% 0 0 20%;background:radial-gradient(closest-side,rgba(43,107,224,.45),transparent);z-index:-1}
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px;padding-block:32px 48px}.stage{min-height:0;display:grid;gap:16px}.stage .phone{display:none}}
 

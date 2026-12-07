@@ -56,6 +56,19 @@ const NK = (() => {
 .nk .search{position:relative}.nk .search input{padding-left:38px}.nk .search::before{content:"🔎";position:absolute;left:12px;top:11px}
 .nk .back{background:var(--soft);color:var(--link);padding:8px 14px;border-radius:99px;font-size:14px;margin-bottom:10px}
 @media(prefers-reduced-motion:reduce){.nk .flip .card2{transition:none}}
+
+/* wygląd jak w iOS */
+.nk h1.ct{font-size:22px;text-align:center;line-height:52px;margin:0 0 14px;padding:0 56px}
+.nk .back{width:52px;height:52px;border-radius:50%;padding:0;background:transparent;border:1.5px solid #6F85A3;color:#fff;display:grid;place-items:center;font-size:22px;margin:0 0 10px}
+.nk .back:has(+h1){float:left;margin:0}.nk .back:has(+h1)+h1{clear:none}
+.nk .chips{clear:both;gap:10px}.nk .chip{background:var(--card);border:0;padding:10px 18px;font-size:15px;display:inline-flex;gap:8px;align-items:center}.nk .chip svg{font-size:18px}
+.nk .grp{font-size:13px;letter-spacing:.05em;color:#B9C8DB;margin:20px 8px 10px}
+.nk .li{border:0;border-radius:22px;padding:18px 20px;gap:16px;font-size:17px;font-weight:800;margin-bottom:12px}.nk .li .dot{width:16px;height:16px}
+.nk .li small{font-size:14px;margin-top:2px}.nk .li .r{display:inline-flex;gap:12px;align-items:center;font-size:16px;color:#C8D3E2}.nk .li .r .st{color:#FFD23F;letter-spacing:1px}
+.nk .li .e2{width:44px;height:44px;border-radius:12px;background:#4FB0EA;color:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.nk .ht{border:0;border-radius:24px;padding:18px;gap:10px}.nk .ht .e{width:48px;height:48px;border-radius:13px;color:#fff;display:grid;place-items:center;font-size:24px}.nk .ht b{font-size:19px;font-weight:800}
+.nk .nb{border:0;border-radius:22px}.nk .hero{border-radius:26px}.nk .rule,.nk .qq{border-radius:20px}
+@media(min-width:900px){.nk .hub{grid-template-columns:2fr 1fr 1fr}.nk .ht.wide{grid-column:auto}.nk .li{margin-bottom:12px}}
 /* poradnik */
 .tour-hl{position:relative;z-index:30!important;outline:3px solid #FFD23F!important;outline-offset:3px;border-radius:14px;box-shadow:0 0 0 9999px rgba(11,23,38,.55)!important}
 .tour-b{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(92vw,460px);z-index:40;background:var(--card);color:var(--tx);border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);border:2px solid #FFD23F}
@@ -79,25 +92,25 @@ const NK = (() => {
   function need(...ks) {
     const miss = ks.filter(k => !D[k]);
     if (!miss.length) return true;
-    Promise.all(miss.map(load)).then(() => { if (tab === 'nauka') render(); }).catch(() => msg('Nie udało się wczytać materiałów. Sprawdź połączenie.'));
+    Promise.all(miss.map(load)).then(() => { if (tab === 'nauka' || tab === 'learn') render(); }).catch(() => msg('Nie udało się wczytać materiałów. Sprawdź połączenie.'));
     return false;
   }
   const loading = '<div class="card"><p style="margin:0">Wczytywanie materiałów…</p></div>';
-  const back = (to, label) => `<button class="back" data-a="nk" data-v="go:${to}">‹ ${label || 'Nauka'}</button>`;
-  const subjChips = (cur, counts) => `<div class="chips" role="tablist">${[-1, ...DZ.keys()].filter(i => i < 0 || !counts || counts[i]).map(i => `<button class="chip${cur === i ? ' on' : ''}" data-a="nk" data-v="subj:${i}" role="tab" aria-selected="${cur === i}">${i < 0 ? 'Wszystkie' : DI[i] + ' ' + DZ[i]}</button>`).join('')}</div>`;
+  const back = (to, label) => `<button class="back" data-a="nk" data-v="go:${to}" aria-label="Wróć: ${label || 'Nauka'}">${IC.back}</button>`;
+  const subjChips = (cur, counts) => `<div class="chips" role="tablist">${[-1, ...DZ.keys()].filter(i => i < 0 || !counts || counts[i]).map(i => `<button class="chip${cur === i ? ' on' : ''}" data-a="nk" data-v="subj:${i}" role="tab" aria-selected="${cur === i}">${i < 0 ? 'Wszystkie' : SG[i] + ' ' + DZ[i]}</button>`).join('')}</div>`;
 
   /* ---------- widoki ---------- */
   function vHome() {
     const T = D.tematy, K = D.skale, W = D.wytyczne;
     const done = Object.keys(prog().done).length;
-    return `<h1>Nauka</h1><p class="lead">Interaktywne lekcje z Twoich przewodników: kolorowe oznaczenia, fiszki, quizy, skale z kalkulatorami i najnowsze wytyczne.</p>
+    return `<h1 class="lt">Nauka</h1><p class="lead">Interaktywne lekcje z Twoich przewodników: kolorowe oznaczenia, fiszki, quizy, skale z kalkulatorami i najnowsze wytyczne.</p>
     <div class="search"><input id="nkq" type="search" placeholder="Szukaj: Wells, wstrząs, klauzula sumienia…" value="${esc(st.q)}" aria-label="Szukaj w Nauce"></div>
     ${st.q ? vSearch() : `<div class="hub" id="nkHub">
-      <button class="ht wide" data-a="nk" data-v="go:topics" id="nkTopics"><span class="k">${T ? T.length : '…'}</span><span class="e">📚</span><b>Lekcje z przewodników</b><small>Twoje materiały: 8 przewodników LEK oraz Interna i Onkologia ze stażu. Kolory, fiszki, quizy, kroki leczenia${done ? ` · opanowane: ${done}` : ''}</small></button>
-      <button class="ht" data-a="nk" data-v="go:scales" id="nkScales"><span class="k">${K ? K.length : '…'}</span><span class="e">🧮</span><b>Skale i kalkulatory</b><small>Policz wynik na żywo: GCS, Wells, CHA₂DS₂-VA, Apgar…</small></button>
-      <button class="ht" data-a="nk" data-v="go:guides" id="nkGuides"><span class="k">${W ? W.guidelines.length : '…'}</span><span class="e">🆕</span><b>Wytyczne</b><small>Najnowsze wytyczne wg przedmiotów, zmiany zaznaczone</small></button>
+      <button class="ht wide" data-a="nk" data-v="go:topics" id="nkTopics"><span class="k">${T ? T.length : '…'}</span><span class="e" style="background:#2B6BE0">${IC.nauka}</span><b>Lekcje z przewodników</b><small>Twoje materiały: 8 przewodników LEK oraz Interna i Onkologia ze stażu. Kolory, fiszki, quizy, kroki leczenia${done ? ` · opanowane: ${done}` : ''}</small></button>
+      <button class="ht" data-a="nk" data-v="go:scales" id="nkScales"><span class="k">${K ? K.length : '…'}</span><span class="e" style="background:#F5A300">${IC.calc}</span><b>Skale i kalkulatory</b><small>Policz wynik na żywo: GCS, Wells, CHA₂DS₂-VA, Apgar…</small></button>
+      <button class="ht" data-a="nk" data-v="go:guides" id="nkGuides"><span class="k">${W ? W.guidelines.length : '…'}</span><span class="e" style="background:#30C95A">${IC.seal}</span><b>Wytyczne</b><small>Najnowsze wytyczne wg przedmiotów, zmiany zaznaczone</small></button>
     </div>
-    <button class="li" data-a="nk" data-v="daily"><span style="font-size:24px">⚡</span><span>5 fiszek na rozgrzewkę<small>Losowe perełki z lekcji, 1 minuta</small></span><span class="r">›</span></button>
+    <button class="li" data-a="nk" data-v="daily"><span class="e2">${IC.cards}</span><span>5 fiszek na rozgrzewkę<small>Losowe perełki z lekcji, 1 minuta</small></span><span class="r">${IC.chev}</span></button>
     <div class="card"><h2>Jak czytać kolory</h2><div class="legend">${LEG.map(([c, t]) => `<span class="hl-${c}">${t}</span>`).join('')}</div><p class="sm" style="margin:0">Tryb „Tylko najważniejsze” w lekcji przygasza resztę tekstu, zostawiając kolorowe fragmenty.</p></div>`}`;
   }
   function vSearch() {
@@ -107,14 +120,14 @@ const NK = (() => {
     const W = ((D.wytyczne || {}).guidelines || []).filter(g => norm(g.name + ' ' + g.items.map(i => i.t).join(' ')).includes(q)).slice(0, 5);
     if (!T.length && !K.length && !W.length) return '<div class="card"><p style="margin:0">Brak wyników. Spróbuj innego słowa.</p></div>';
     return (T.length ? `<div class="grp">Lekcje</div>${T.map(topicLi).join('')}` : '') + (K.length ? `<div class="grp">Skale</div>${K.map(scaleLi).join('')}` : '') +
-      (W.length ? `<div class="grp">Wytyczne</div>${W.map((g) => `<button class="li" data-a="nk" data-v="go:guides"><span class="dot" style="background:${DC[g.subject]}"></span><span>${esc(g.name)} ${g.year}</span><span class="r">›</span></button>`).join('')}` : '');
+      (W.length ? `<div class="grp">Wytyczne</div>${W.map((g) => `<button class="li" data-a="nk" data-v="go:guides"><span class="dot" style="background:${DC[g.subject]}"></span><span>${esc(g.name)} ${g.year}</span><span class="r">${IC.chev}</span></button>`).join('')}` : '');
   }
-  const topicLi = t => `<button class="li" data-a="nk" data-v="topic:${t.id}"><span class="dot" style="background:${t.color}"></span><span>${esc(t.name)}<small>${DZ[t.subject]}${t.origin === 'fiszki' ? ' · Interna/Onkologia (staż)' : ' · przewodnik LEK'}</small></span><span class="r">${prog().done[t.id] ? '✅' : '★'.repeat(t.freq || 1)}</span></button>`;
+  const topicLi = t => `<button class="li" data-a="nk" data-v="topic:${t.id}"><span class="dot" style="background:${t.color}"></span><span>${esc(t.name)}<small>${DZ[t.subject]}${t.origin === 'fiszki' ? ' · Interna/Onkologia (staż)' : ' · przewodnik LEK'}</small></span><span class="r">${prog().done[t.id] ? '✅' : '<span class="st">' + '★'.repeat(t.freq || 1) + '</span>'}${IC.chev}</span></button>`;
   function vTopics() {
     const T = D.tematy, cnt = {}; T.forEach(t => cnt[t.subject] = 1);
     const L = T.filter(t => st.subj < 0 || t.subject === st.subj);
     const by = {}; L.forEach(t => (by[t.group] = by[t.group] || []).push(t));
-    return `${back('home')}<h1>Lekcje tematyczne</h1>${subjChips(st.subj, cnt)}${Object.entries(by).map(([g, ts]) => `<div class="grp">${esc(g)}</div>${ts.map(topicLi).join('')}`).join('')}`;
+    return `${back('home')}<h1 class="ct">Lekcje tematyczne</h1>${subjChips(st.subj, cnt)}${Object.entries(by).map(([g, ts]) => `<div class="grp">${esc(g)}</div>${ts.map(topicLi).join('')}`).join('')}`;
   }
   function block(b, i) {
     const id = 'b' + i, open = st.open[id] != null ? st.open[id] : ['key', 'alarm', 'pearl', 'steps', 'quiz'].includes(b.kind) || i < 2;
@@ -157,7 +170,7 @@ const NK = (() => {
   function vScales() {
     const K = D.skale, cnt = {}; K.forEach(s => cnt[s.subject] = 1);
     const L = K.filter(s => (st.subj < 0 || s.subject === st.subj) && (st.f === 'all' || (st.f === 'lek') === s.lek));
-    return `${back('home')}<h1>Skale i kalkulatory</h1><p class="lead">„LEK N” = liczba pytań w bazie, w których pojawia się skala. Skale poza bazą też warto znać na staż.</p>
+    return `${back('home')}<h1 class="ct">Skale i kalkulatory</h1><p class="lead">„LEK N” = liczba pytań w bazie, w których pojawia się skala. Skale poza bazą też warto znać na staż.</p>
       <div class="seg">${[['all', 'Wszystkie'], ['lek', 'Na LEK'], ['poza', 'Poza bazą']].map(([k, t]) => `<button class="${st.f === k ? 'on' : ''}" data-a="nk" data-v="f:${k}">${t}</button>`).join('')}</div>${subjChips(st.subj, cnt)}
       ${L.sort((a, b) => b.lekCount - a.lekCount).map(scaleLi).join('')}`;
   }
@@ -189,7 +202,7 @@ const NK = (() => {
     else body = `<div class="card calc">${s.items.map((it, i) => it.o ? `<div class="it"><b>${esc(it.t)}</b><div class="seg2" role="radiogroup">${it.o.map(([t, p], j) => `<button role="radio" aria-checked="${calc['i' + i] === j}" class="${calc['i' + i] === j ? 'on' : ''}" data-a="nk" data-v="pick:${i}:${j}">${esc(t)} <small>(${p > 0 ? '+' : ''}${p})</small></button>`).join('')}</div></div>`
       : `<label class="ck${calc['i' + i] ? ' on' : ''}"><input type="checkbox" data-i="${i}"${calc['i' + i] ? ' checked' : ''}><span>${esc(it.t)}</span><span class="p">${it.p > 0 ? '+' : ''}${it.p}</span></label>`).join('')}
       <div class="row" style="margin-top:8px"><button class="g" data-a="nk" data-v="reset">Wyczyść</button></div></div>`;
-    return `${back('scales', 'Skale')}<h1>${esc(s.name)}</h1><p class="lead">${esc(s.use)} · ${DZ[s.subject]} ${s.lek ? `<span class="tag t-lek">LEK ${s.lekCount}</span>` : '<span class="tag t-poza">poza bazą</span>'}</p>
+    return `${back('scales', 'Skale')}<h1 class="ct">${esc(s.name)}</h1><p class="lead">${esc(s.use)} · ${DZ[s.subject]} ${s.lek ? `<span class="tag t-lek">LEK ${s.lekCount}</span>` : '<span class="tag t-poza">poza bazą</span>'}</p>
       ${s.note ? `<div class="nb ${s.changed ? 'key' : 'pearl'} open"><div class="in" style="padding-top:12px">${s.changed ? '<span class="tag t-zmiana">zmiana w wytycznych</span> ' : ''}${esc(s.note)}</div></div>` : ''}
       ${body}<div id="nkScore">${scoreBox(s)}</div>
       <p class="src">Źródło: ${s.src.url ? `<a href="${esc(s.src.url)}" target="_blank" rel="noopener">${esc(s.src.name)}</a>` : esc(s.src.name)} · zweryfikowano ${esc(s.verified)}. Kalkulator służy do nauki, nie zastępuje oceny klinicznej.</p>`;
@@ -205,7 +218,7 @@ const NK = (() => {
     const W = D.wytyczne, cnt = {}; W.guidelines.forEach(g => cnt[g.subject] = 1); W.pending.forEach(g => cnt[g.subject] = 1);
     const L = W.guidelines.filter(g => st.subj < 0 || g.subject === st.subj), P = W.pending.filter(g => st.subj < 0 || g.subject === st.subj);
     const tg = t => `<span class="tag ${t === 'nowe' ? 't-nowe' : t === 'zmiana' ? 't-zmiana' : 't-bez'}">${esc(t)}</span>`;
-    return `${back('home')}<h1>Wytyczne</h1><p class="lead">Najnowsze edycje z zaznaczeniem: ${tg('nowe')}${tg('zmiana')}${tg('bez zmian')}</p>${subjChips(st.subj, cnt)}
+    return `${back('home')}<h1 class="ct">Wytyczne</h1><p class="lead">Najnowsze edycje z zaznaczeniem: ${tg('nowe')}${tg('zmiana')}${tg('bez zmian')}</p>${subjChips(st.subj, cnt)}
       ${L.map((g, gi) => `<div class="nb${gi < 2 ? ' open' : ''}" data-id="g${gi}"><button data-a="nk" data-v="tog:g${gi}">${DI[g.subject]} ${esc(g.name)} <span class="pill">${g.year}</span></button><div class="in">
         <p class="sm">Poprzednio: ${esc(g.prev)}. Zmian: ${g.items.filter(i => i.tag !== 'bez zmian').length}.</p>
         ${g.items.map(i => `<div style="margin:10px 0">${tg(i.tag)}<span style="color:var(--tx)">${fmt(i.t)}</span></div>`).join('')}
@@ -263,7 +276,7 @@ const NK = (() => {
      Kroki są pogrupowane według ekranów. Ekran się nie przewija i nie animuje: zmienia się tekst dymka i podświetlenie.
      Gdy kolejny etap jest na innym ekranie, poradnik podświetla zakładkę i czeka, aż użytkownik sam ją otworzy. */
   const TOUR = [
-    {tab: 'today', sel: '.stats3', h: 'Twój dzień', t: 'Seria, dni do LEK i powtórki na dziś. Codziennie zaglądaj tutaj najpierw.'},
+    {tab: 'today', sel: '.stats3', h: 'Twój dzień', t: 'Seria, dni do LEK i liczba poznanych pytań z bazy. Codziennie zaglądaj tutaj najpierw.'},
     {tab: 'today', sel: '.ring', h: 'Cel dnia', t: 'Pierścień zapełnia się z każdym pytaniem. Cel zmienisz w Profilu.'},
     {tab: 'today', sel: '[data-a="next"]', h: 'Następna lekcja', t: 'Jeden przycisk prowadzi Cię przez całą ścieżkę pytań z bazy.'},
     {tab: 'nauka', sel: '#nkHub', h: 'Nauka', t: 'Lekcje z Twoich przewodników, skale z kalkulatorami i najnowsze wytyczne w jednym miejscu.'},

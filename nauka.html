@@ -75,15 +75,29 @@ a[href^="mailto"],a[href$="html"][style*="link"],a[data-a="levels"]{display:inli
 .seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;background:var(--soft);color:var(--link);padding:9px}.seg button.on{background:var(--blue);color:#fff}
 .pr{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:8px 0 3px;color:var(--tx);font-weight:600}.pr span{color:var(--mut);font-weight:500}
 @media(min-width:700px){.w{padding-top:20px}}
-.calbox{max-width:460px;margin-inline:auto}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}.cg b{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mut);text-align:center;padding-bottom:2px}.cg i{display:block}
-.cd{position:relative;border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:12px;height:44px;font:600 14px Inter,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .12s}
-.cd:hover{transform:translateY(-1px)}.cd.an{background:var(--soft);border-color:var(--soft)}.cd.hit{background:var(--ok);border-color:var(--ok);color:#fff}.cd.hit::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.9}.cd.fr{background:var(--blue);border-color:var(--blue);color:#fff}.cd.td{outline:2px solid var(--gold);outline-offset:2px;font-weight:800}.cd.sel{box-shadow:0 0 0 3px var(--link)}.cd.fu{opacity:.4;cursor:default;pointer-events:none}
-.cn{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;width:44px;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none}.cn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.cn:disabled{opacity:.3;cursor:default}
-.calhead{display:flex;align-items:center;gap:12px}.calhead h2{margin:0;flex:1;text-align:center;font-size:20px}
-.calsum{display:flex;gap:10px;margin-top:16px}.calsum div{flex:1;background:var(--soft);border-radius:12px;padding:10px 12px;text-align:center}.calsum b{display:block;font-size:22px;line-height:1.1}.calsum span{font-size:12px;color:var(--mut)}
-.lg{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:12px;color:var(--mut)}.lg span{display:inline-flex;gap:6px;align-items:center}.lg .cd{display:inline-block;width:12px;height:12px;height:12px;border-radius:4px;cursor:default;pointer-events:none}.lg .cd::after{display:none}
-.caldet{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px}
+.cal{padding:20px}
+.calhead{display:flex;align-items:center;gap:8px}.calhead .t{flex:1;display:flex;align-items:baseline;gap:10px}.calhead h2{margin:0;font-size:26px}.calhead .t span{color:var(--mut);font-weight:600;font-variant-numeric:tabular-nums}
+.cn{border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:50%;width:40px;height:40px;cursor:pointer;display:grid;place-items:center;padding:0;flex:none}.cn:hover{background:var(--soft)}.cn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.cn:disabled{opacity:.3;cursor:default;background:none}
+.calsum{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.calsum div{padding:12px 4px;text-align:left}.calsum div+div{border-left:1px solid var(--line);padding-left:14px}.calsum b{display:block;font:700 26px/1.05 "Bricolage Grotesque",Inter,sans-serif;font-variant-numeric:tabular-nums}.calsum span{font-size:12.5px;color:var(--mut)}
+.calbar{height:4px;border-radius:4px;background:var(--soft);margin-top:14px;overflow:hidden}.calbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#4FB0EA);border-radius:4px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;margin-top:16px}.cg b{font-size:12px;font-weight:600;color:var(--mut);text-align:center;padding-bottom:4px}.cg i{display:block}
+.cd{position:relative;background:none;border:0;color:var(--tx);height:44px;padding:0;cursor:pointer;display:grid;place-items:center;font:600 14px Inter,sans-serif;font-variant-numeric:tabular-nums;border-radius:0}
+.cd span{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;transition:background .15s}
+.cd:hover span{background:var(--soft)}
+.cd.an span{background:rgba(43,107,224,.22);color:#CFE0FF}
+.cd.on::before{content:"";position:absolute;top:3px;bottom:3px;left:calc(50% - 19px);right:calc(50% - 19px);background:rgba(43,107,224,.28)}
+.cd.on.jl::before{left:0}.cd.on.jr::before{right:0}.cd.on:not(.jl)::before{border-top-left-radius:19px;border-bottom-left-radius:19px}.cd.on:not(.jr)::before{border-top-right-radius:19px;border-bottom-right-radius:19px}
+.cd.hit span{background:linear-gradient(145deg,#3C7BF0,#2B6BE0);color:#fff;box-shadow:0 6px 16px -8px rgba(43,107,224,.9)}
+.cd.fr span{background:#16384F;color:#9FDBFF;box-shadow:inset 0 0 0 1.5px #4FB0EA}.cd.fr.on::before{background:rgba(79,176,234,.16)}
+.cd.td span{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #4FB0EA;font-weight:800}
+.cd.sel span{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
+.cd.fu{color:var(--mut);opacity:.45;cursor:default;pointer-events:none}
+.lg{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--mut)}.lg span{display:inline-flex;gap:7px;align-items:center}
+.dt{width:10px;height:10px;border-radius:50%;display:inline-block}.dt.hit{background:#2B6BE0}.dt.an{background:rgba(43,107,224,.35)}.dt.fr{background:#16384F;box-shadow:inset 0 0 0 1.5px #4FB0EA}
+.caldet{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.caldet .h{display:flex;justify-content:space-between;align-items:center;gap:10px}.caldet .h b{font-size:15px}.caldet .st{font-size:12.5px;font-weight:700;color:var(--mut)}.caldet .st.ok{color:#7FE0A6}
+.caldet .m{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.caldet .m b{display:block;font:700 19px "Bricolage Grotesque",Inter,sans-serif;font-variant-numeric:tabular-nums}.caldet .m span{font-size:11.5px;color:var(--mut)}
+@media(max-width:380px){.cd span{width:34px;height:34px}.cd.on::before{left:calc(50% - 17px);right:calc(50% - 17px)}.caldet .m{grid-template-columns:repeat(2,1fr)}}
 .fxp{position:fixed;left:50%;bottom:52%;transform:translateX(-50%);font:800 28px Inter,sans-serif;color:var(--ok);text-shadow:0 2px 0 rgba(0,0,0,.12);pointer-events:none;z-index:99;animation:fxup 1s ease-out forwards}
 @keyframes fxup{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
 .fxt{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:var(--blue);color:#fff;border-radius:18px;padding:12px 22px;font:800 22px Inter,sans-serif;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.25);pointer-events:none;z-index:100;animation:fxpop 1.5s ease-out forwards}.fxt small{display:block;font:600 13px Inter,sans-serif;opacity:.9;margin-top:2px}.fxt.cmb{background:#E8590C}.fxt.goal{background:var(--ok)}.fxt.lvl{background:#7C4DFF}
@@ -92,6 +106,54 @@ a[href^="mailto"],a[href$="html"][style*="link"],a[data-a="levels"]{display:inli
 .shk{animation:fxshk .4s}@keyframes fxshk{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .res img{animation:fxbn .9s cubic-bezier(.3,1.6,.5,1)}@keyframes fxbn{0%{transform:scale(.4) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.fxp,.fxt,.shk,.res img{animation:none!important}}
+
+/* ===== wygląd jak w aplikacji iOS (build 7) ===== */
+:root{--card:#1A2B45;--soft:#24395A;--mut:#A9BCD4;--sky:#4FB0EA;--teal:#2FC4B8;--ok:#30D158}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+h1,h2,h3{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-weight:800}h2{font-weight:750}
+h1.lt{font-size:38px;margin:18px 0 22px;letter-spacing:-.03em}
+.card{border:0;border-radius:26px;padding:18px 20px}
+.tag{font-size:13px;letter-spacing:.04em;color:#B9C8DB;margin:22px 6px 10px!important}
+button.g,.btn.g{background:var(--card);color:var(--blue)}button.big{border-radius:18px;padding:17px;font-size:18px;font-weight:800}
+button.sky{background:var(--sky);color:#fff;padding:16px;font-size:17px;font-weight:800;border-radius:18px}.grid2>button.g{padding:16px;font-size:17px;font-weight:800;border-radius:18px;color:#3C7BF0}
+svg{width:1em;height:1em;flex:none}
+/* nawigacja */
+.tabs{background:rgba(26,36,52,.86);border-top:1px solid rgba(255,255,255,.06)}
+.tabs button{font-size:12px;color:#B5C2D3;padding:6px 2px 4px}.tabs button .i{display:grid;place-items:center;height:30px;font-size:27px;line-height:1}.tabs button.on{color:#3C7BF0}
+/* Dzisiaj */
+.hd{display:flex;gap:14px;align-items:center;margin:6px 0 16px}.hd img{width:64px;height:auto}.hd h1{margin:0;font-size:26px}.hd span{color:var(--mut);font-size:15px}
+.fl{display:inline-flex;gap:6px;align-items:center;background:var(--card);border-radius:99px;padding:8px 14px;font-size:18px;color:#F5A300}.fl b{color:#fff;font-size:17px}
+.stats3{gap:12px}.stat{border:0;border-radius:22px;padding:14px 6px 12px}.stat .e{display:block;font-size:24px;line-height:1.2;color:inherit}.stat b{font-size:28px;font-weight:800}.stat span{font-size:13px}
+.ring{width:104px;height:104px;background:conic-gradient(var(--blue) calc(var(--p)*1%),#2A3E5E 0)}.ring.hit{background:conic-gradient(var(--ok) calc(var(--p)*1%),#2A3E5E 0)}.ring div{width:80px;height:80px}.ring b{font-size:28px;font-weight:800}
+.goal{gap:18px}.bar.teal i{background:var(--teal)}.bar{height:6px;background:#3A4C66}
+.lvl h2 span{font-weight:500;color:var(--mut);margin-left:6px}.lvl .xp{color:#3C7BF0;font-size:18px}.lk{display:inline-flex!important;gap:6px;align-items:center;color:#5B93F0!important;font-weight:700;font-size:14px;text-decoration:none}
+.dzw{margin:4px 0 12px}.dzp{position:relative;display:inline-flex;gap:10px;align-items:center;background:#1C3358;border:8px solid #16294A;border-radius:99px;padding:10px 18px;color:#3C7BF0;font-size:16px}.dzp svg{font-size:20px}.dzp select,.zm select{position:absolute;inset:0;opacity:0;margin:0;padding:0;cursor:pointer;width:100%;height:100%}
+.rowt{margin-top:10px}.rowt .tile{flex-direction:row;align-items:center;min-height:0;padding:14px}.rowt .tile .tt b{font-size:17px}
+.aic{width:44px;height:44px;border-radius:50%;background:#24395A;display:grid;place-items:center;font-size:22px;color:#fff;flex:none}
+/* kafelki (Arena) */
+.tiles{gap:12px}.tile{border:0;border-radius:24px;position:relative;flex-direction:column;align-items:flex-start;gap:14px;min-height:160px;padding:18px;margin:0}
+.tile .ic{width:48px;height:48px;border-radius:13px;font-size:24px}.tile .n{position:absolute;right:18px;top:16px;font-size:24px;font-weight:800}.tile .tt b{display:block;font-size:19px;font-weight:800}.tile .tt small{margin-top:6px;font-size:14px}
+.tile:disabled{opacity:.45}
+.temat{display:flex;gap:14px;align-items:center}.temat .fi{font-size:26px;color:#3C7BF0;display:grid}.temat b{display:block;font-size:17px}.temat small{color:var(--mut);font-size:14px}
+.zm{position:relative;background:#1F3A66;color:#3C7BF0;font-weight:800;border-radius:99px;padding:8px 18px}
+.q5{gap:14px}.pillb{border-radius:99px;padding:16px 30px;font-size:18px;font-weight:800}
+/* Ścieżka */
+.unit{border-radius:26px}.unit>button{padding:16px 18px;gap:16px}.uic{width:54px;height:54px;border-radius:15px;font-size:28px;color:#fff}.unit h3{font-size:18px;font-weight:800}.unit .cv{font-size:20px;color:#C8D3E2;display:grid}
+.cem{display:flex;gap:8px;align-items:center;color:#5B93F0}.cem svg{font-size:22px}
+/* komputer: boczny pasek jak na iPadzie + układ poziomy */
+@media(min-width:900px){
+  nav.top{position:fixed;left:0;top:0;bottom:0;width:248px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:26px;padding:24px 14px;background:#0A1626;border-right:1px solid rgba(255,255,255,.06);z-index:6}
+  #topnav{flex-direction:column;gap:4px}#topnav button{display:flex;gap:12px;align-items:center;text-align:left;font-size:15.5px;font-weight:650;padding:11px 14px;border-radius:12px;color:#B5C2D3}
+  #topnav button .i{display:grid;font-size:22px}#topnav button.on{background:#1A2B45;color:#3C7BF0}#topnav button:hover:not(.on){background:rgba(255,255,255,.04)}
+  .w{margin-left:248px;max-width:none;padding:28px clamp(24px,4vw,56px) 48px}#view,#msg,#loading{max-width:1120px}
+  h1.lt{font-size:44px;margin-top:8px}
+  .dash{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.9fr);gap:24px;align-items:start}.dash aside{position:sticky;top:28px}
+  .units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tour-b{left:calc(50% + 124px)}
+}
+@media(max-width:899px){.dash aside{margin-top:12px}nav.top{display:none}.w{padding-top:max(14px,env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
@@ -115,7 +177,7 @@ a[href^="mailto"],a[href$="html"][style*="link"],a[data-a="levels"]{display:inli
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <script src="nauka-config.js"></script>
-<script src="nauka-wiedza.js"></script>
+<script src="nauka-wiedza.js?v=3"></script>
 <script>
 "use strict";
 const C=window.LNB,$=id=>document.getElementById(id);
@@ -124,6 +186,43 @@ const DZ=["Bioetyka i prawo medyczne","Chirurgia","Choroby wewnętrzne","Medycyn
 const DS=["Bioetyka","Chirurgia","Interna","Ratunkowa","Rodzinna","Orzecznictwo","Pediatria","Ginekologia","Psychiatria","Zdrowie_publ"];
 const DI=["⚖️","✂️","🩺","🚑","🏠","📄","🧒","🤰","🧠","🌍"];
 const DC=["#6C63E8","#2BA8E8","#2B6BE0","#EF4048","#30C95A","#F5A300","#F0709E","#B45BE0","#4A7BE8","#2FC4B8"];
+const SV=(d,f)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC={
+ today:SV('<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+ learn:SV('<path d="M3 6.5l6-3 6 3 6-3v14l-6 3-6-3-6 3z" fill="currentColor" fill-opacity=".9"/><path d="M9 3.5v14M15 6.5v14" stroke="#0D1B2E" stroke-width="1.4"/>'),
+ nauka:SV('<path d="M2 5.2c3.3-1.6 7-1.4 9.4.8v14c-2.4-2.2-6.1-2.4-9.4-.8zM22 5.2c-3.3-1.6-7-1.4-9.4.8v14c2.4-2.2 6.1-2.4 9.4-.8z" fill="currentColor" stroke="none"/>'),
+ arena:SV('<path d="M13.5 2L4 13.5h7L10 22l9.5-11.5h-7z" fill="currentColor" stroke="none"/>'),
+ stats:SV('<rect x="3" y="11" width="5" height="10" rx="1.6" fill="currentColor" stroke="none"/><rect x="9.5" y="6" width="5" height="15" rx="1.6" fill="currentColor" stroke="none"/><rect x="16" y="3" width="5" height="18" rx="1.6" fill="currentColor" stroke="none"/>'),
+ profile:SV('<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4.2a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2zm0 13.6a8 8 0 0 1-6.1-2.8c1.3-1.9 3.6-2.9 6.1-2.9s4.8 1 6.1 2.9A8 8 0 0 1 12 19.8z" fill="currentColor" stroke="none"/>'),
+ chev:SV('<path d="M9 5l7 7-7 7"/>'),chevd:SV('<path d="M5 9l7 7 7-7"/>'),back:SV('<path d="M15 5l-7 7 7 7"/>'),
+ filter:SV('<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 9h9M9 12h6M10.5 15h3" stroke="#0D1B2E" stroke-width="1.8"/>'),
+ updown:SV('<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>'),
+ star:SV('<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor"/>'),
+ flame:SV('<path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-4 3.5-5.5 4-10 3 2 4.6 4.4 4.6 6.6.9-.6 1.6-1.6 1.9-2.8 1.7 1.6 2.5 3.8 2.5 6.2 0 3.4-2.6 6-6.5 6z" fill="currentColor"/>'),
+ cycle:SV('<path d="M19.5 13a7.5 7.5 0 0 1-13.4 3.6M4.5 11a7.5 7.5 0 0 1 13.4-3.6"/><path d="M18.5 3.5v4h-4M5.5 20.5v-4h4"/>'),
+ plus:SV('<circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M12 8v8M8 12h8" stroke="#2FC4B8" stroke-width="2.4"/>'),
+ cards:SV('<rect x="4" y="8" width="16" height="12" rx="3" fill="currentColor"/><path d="M6 5h12M8 2.5h8"/>'),
+ list:SV('<path d="M4 7l2 2 3-3.5M4 15l2 2 3-3.5M12 8h8M12 16h8"/>'),
+ doc:SV('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'),
+ calc:SV('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7h7M8.6 11.5h.01M12 11.5h.01M15.4 11.5h.01M8.6 15h.01M12 15h.01M15.4 15h.01M8.6 18h.01M12 18h.01M15.4 18h.01" stroke-width="2.4"/>'),
+ seal:SV('<path d="M12 2l2.4 2.1 3.2-.3.8 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.8 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.8-3.1-2.8-1.6 1.2-3-1.2-3 2.8-1.6.8-3.1 3.2.3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+ book:SV('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>'),
+ bolt2:SV('<path d="M13.5 2L4 13.5h7L10 22l9.5-11.5h-7z"/>'),
+ gift:SV('<rect x="3" y="8" width="18" height="5" rx="1.5"/><path d="M5 13v8h14v-8M12 8v13M12 8S10.5 3.5 8 4.5 9 8 12 8zm0 0s1.5-4.5 4-3.5S15 8 12 8z"/>'),
+ lock:SV('<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')
+};
+const SG=[
+ SV('<path d="M9 7.5a3 3 0 1 1 6 0"/><path d="M6.5 9.5h11l2 10.5h-15z"/>'),
+ SV('<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.2 8.2L20 17.5M8.2 15.8L20 6.5"/>'),
+ SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15.5h8M8 18h5"/><path d="M12 12s-2.6-1.5-2.6-3.2a1.3 1.3 0 0 1 2.6-.5 1.3 1.3 0 0 1 2.6.5C14.6 10.5 12 12 12 12z" fill="currentColor"/>'),
+ SV('<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5h6v2M12 10.5v6M9 13.5h6"/>'),
+ SV('<path d="M3 11.5l9-7.5 9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/>'),
+ SV('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'),
+ SV('<circle cx="8" cy="4.5" r="2" fill="currentColor"/><circle cx="16.5" cy="9" r="1.7" fill="currentColor"/><path d="M8 8v6M5 11.5l3-3.5 3 3.5M6.5 21l1.5-7 1.5 7M16.5 12v3.5M15 21l1.5-5.5L18 21"/>'),
+ SV('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+ SV('<path d="M12 5.5A3 3 0 0 0 6.5 6 3 3 0 0 0 4.5 11a3 3 0 0 0 1.5 5 3 3 0 0 0 6 1.5zM12 5.5A3 3 0 0 1 17.5 6a3 3 0 0 1 2 5 3 3 0 0 1-1.5 5 3 3 0 0 1-6 1.5z"/><path d="M12 5.5v12"/>'),
+ SV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')
+];
 const INT=[1,1,3,7,14,30,60];
 const FREE=C.FREE_DAILY_LIMIT||20,TRIAL=3;
 let sb=null,user=null,hasAccess=false,pendingPay=false,access={pro:false,paid:false,in_trial:false,trial_end:null};
@@ -227,7 +326,7 @@ async function reset(){const em=$('em').value.trim();if(!em){msg('Wpisz adres e-
 
 /* ---------- widoki ---------- */
 function setTab(t){tab=t;render();window.scrollTo(0,0)}
-document.querySelectorAll('#tabs button,#topnav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+document.querySelectorAll('#tabs button,#topnav button').forEach(b=>{b.onclick=()=>setTab(b.dataset.t);const i=b.querySelector('.i');if(i)i.innerHTML=IC[b.dataset.t];else b.insertAdjacentHTML('afterbegin','<span class="i">'+IC[b.dataset.t]+'</span>')});
 function render(){
   $('who').textContent=user?user.email:'';
   document.querySelectorAll('#tabs button,#topnav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-current',b.dataset.t===tab?'page':'false')});
@@ -238,13 +337,15 @@ function bind(root){
   root.querySelectorAll('[data-a]').forEach(b=>b.onclick=e=>{if(b.tagName==='A')e.preventDefault();act(b.dataset.a,b.dataset.v,b)});
   const ts=root.querySelector('#topicSel');if(ts)ts.onchange=()=>{topic=+ts.value;render()};
 }
-function topicSel(){return `<select id="topicSel" aria-label="Temat"><option value="-1">Wszystkie działy</option>${DZ.map((n,i)=>`<option value="${i}"${topic===i?' selected':''}>${n}</option>`).join('')}</select>`}
+function topicSel(kind){const sel=`<select id="topicSel" aria-label="Dział"><option value="-1">Wszystkie działy</option>${DZ.map((n,i)=>`<option value="${i}"${topic===i?' selected':''}>${n}</option>`).join('')}</select>`,nm=topic<0?'Wszystkie działy':DZ[topic];
+  if(kind==='card')return `<div class="card temat"><span class="fi">${IC.filter}</span><div class="sp"><b>Temat</b><small>${nm}</small></div><span class="zm">Zmień${sel}</span></div>`;
+  return `<div class="dzw"><span class="dzp">${IC.filter}<b>${nm}</b>${IC.updown}${sel}</span></div>`}
 function accessCard(){
   if(!sb)return '';
   if(hasAccess)return '';
-  if(!user)return `<div class="card row" data-a="prem" style="cursor:pointer"><span style="font-size:26px">🎁</span><div><h3>Załóż konto i odbierz 3 dni PRO za darmo</h3><p class="sm" style="margin:0">Bez konta: ${freeLeft()} z ${FREE} pytań dziś. PRO zdejmuje limit.</p></div></div>`;
-  if(inTrial())return `<div class="card row" data-a="prem" style="cursor:pointer"><span style="font-size:26px">🎁</span><div><h3>PRO na próbę: zostało ${trialLeft()} ${trialLeft()==1?'dzień':'dni'}</h3><p class="sm" style="margin:0">Potem wersja darmowa z limitem ${FREE} pytań dziennie.</p></div></div>`;
-  return `<div class="card row" data-a="prem" style="cursor:pointer"><span style="font-size:26px">🔒</span><div><h3>Wersja darmowa: ${freeLeft()} z ${FREE} pytań dziś</h3><p class="sm" style="margin:0">PRO zdejmuje limit i odblokowuje statystyki, tryb egzaminu i wyjaśnienia.</p></div></div>`;
+  if(!user)return `<div class="card row" data-a="prem" style="cursor:pointer"><span class="aic">${IC.gift}</span><div><h3>Załóż konto i odbierz 3 dni PRO za darmo</h3><p class="sm" style="margin:0">Bez konta: ${freeLeft()} z ${FREE} pytań dziś. PRO zdejmuje limit.</p></div></div>`;
+  if(inTrial())return `<div class="card row" data-a="prem" style="cursor:pointer"><span class="aic">${IC.gift}</span><div><h3>PRO na próbę: zostało ${trialLeft()} ${trialLeft()==1?'dzień':'dni'}</h3><p class="sm" style="margin:0">Potem wersja darmowa z limitem ${FREE} pytań dziennie.</p></div></div>`;
+  return `<div class="card row" data-a="prem" style="cursor:pointer"><span class="aic">${IC.lock}</span><div><h3>Wersja darmowa: ${freeLeft()} z ${FREE} pytań dziś</h3><p class="sm" style="margin:0">PRO zdejmuje limit i odblokowuje statystyki, tryb egzaminu i wyjaśnienia.</p></div></div>`;
 }
 function pool(dz){return Q.filter(q=>dz<0||q.dz===dz)}
 function nextLesson(dz){const us=dz>=0?[units[dz]]:units;for(const u of us){const l=u.lessons.find(l=>S.done[l.id]==null);if(l)return l}return null}
@@ -256,41 +357,42 @@ function est(){let s=0;for(const q of Q){const p=S.p[q.id];s+=p&&p.n>0?(p.ok+.35
 function daysToExam(){const a=new Date();a.setHours(0,0,0,0);return Math.round((new Date(S.exam+'T00:00:00')-a)/864e5)}
 
 function vToday(){
-  const d=day(),l=level(S.xp),r=LV[l-1],nx=LV[l],st=streak(),pct=Math.min(100,Math.round(d.uniq.length/S.goalQ*100)),nl=nextLesson(topic),due=dueIds().length;
-  return `<div class="row" style="margin-bottom:12px"><img src="img/logo.png" alt="" width="56" height="56"><div><h1 style="margin:0">LEK Na Blachę</h1><span class="sm" style="color:var(--mut)">LEK za ${Math.max(0,daysToExam())} dni</span></div><span class="sp"></span><span class="pill">🔥 ${st}</span></div>
-  <div class="stats3"><div class="stat"><b>🔥 ${st}</b><span>dni serii</span></div><div class="stat"><b>${Math.max(0,daysToExam())}</b><span>dni do LEK</span></div><div class="stat"><b>${due}</b><span>powtórek na dziś</span></div></div>
-  <div class="card row"><div class="ring" style="--p:${pct}"><div><div><b>${d.uniq.length}</b><br><small>/ ${S.goalQ}</small></div></div></div><div style="flex:1;min-width:160px"><h2>Cel dnia</h2><p class="sm" style="margin:0 0 6px">${d.hit?'Cel zaliczony ✅':`Cel: ${S.goalQ} pytań dziennie.`}</p><div class="bar"><i style="width:${pct}%"></i></div></div></div>
-  ${calCard()}
-  <div class="card"><div class="row"><h2 style="margin:0">Poziom ${l} · ${r.t}</h2><span class="sp"></span><b style="color:var(--blue)">${S.xp} XP</b></div><div class="bar" style="margin:10px 0"><i style="width:${nx?Math.min(100,(S.xp-r.xp)/(nx.xp-r.xp)*100):100}%"></i></div><div class="row"><span class="sm" style="color:var(--mut)">${nx?`Do poziomu ${l+1} brakuje ${nx.xp-S.xp} XP`:'Najwyższy poziom'}</span><span class="sp"></span><a href="#" data-a="levels" style="color:var(--link);font-weight:700;font-size:14px">Wszystkie poziomy ›</a></div></div>
+  const d=day(),l=level(S.xp),r=LV[l-1],nx=LV[l],st=streak(),pct=Math.min(100,Math.round(d.uniq.length/S.goalQ*100)),nl=nextLesson(topic),dte=Math.max(0,daysToExam());
+  const main=`<div class="hd"><img src="img/hero.png" alt="" width="64" height="66"><div class="sp"><h1>LEK Na Blachę</h1><span>${d.hit?'Cel dnia zaliczony':'LEK za '+dte+' dni'}</span></div><span class="fl">${IC.flame}<b>${st}</b></span></div>
+  <div class="stats3"><div class="stat"><span class="e">🔥</span><b>${st}</b><span>dni serii</span></div><div class="stat"><span class="e">📅</span><b>${dte}</b><span>dni do LEK</span></div><div class="stat"><span class="e">🎯</span><b>${seen()}</b><span>pytań z bazy poznanych</span></div></div>
+  <div class="card goal row"><div class="ring${d.hit?' hit':''}" style="--p:${pct}"><div><div><b>${d.uniq.length}</b><br><small>/ ${S.goalQ}</small></div></div></div><div style="flex:1;min-width:160px"><h2>${d.hit?'Cel dnia zaliczony 🎉':'Cel dnia'}</h2><p class="sm" style="margin:0 0 8px">Cel: ${S.goalQ} pytań dziennie.</p><div class="bar teal"><i style="width:${pct}%"></i></div><p class="sm" style="margin:8px 0 0">${d.uniq.length}/${S.goalQ} pytań (${pct}%) · poziom ${l} · ${r.t}</p></div></div>
+  <div class="card lvl"><div class="row"><h2 style="margin:0">Poziom ${l} <span>${r.t}</span></h2><span class="sp"></span><b class="xp">${S.xp} XP</b></div><div class="bar" style="margin:12px 0"><i style="width:${nx?Math.min(100,(S.xp-r.xp)/(nx.xp-r.xp)*100):100}%"></i></div><div class="row"><span class="sm" style="color:var(--mut)">${nx?`Do poziomu ${l+1} brakuje ${nx.xp-S.xp} XP (próg ${nx.xp} XP)`:'Najwyższy poziom'}</span><span class="sp"></span><a href="#" data-a="levels" class="lk">Wszystkie poziomy ${IC.chev}</a></div></div>
   ${accessCard()}
   ${topicSel()}
-  <button class="big" data-a="next" ${nl?'':'disabled'}>${nl?'Zaczynamy: '+esc(nl.title)+(nl.part?' '+nl.part:''):'Wszystkie lekcje zaliczone'}</button>
-  <div class="grid2" style="margin-top:10px"><button class="g" data-a="due" ${due?'':'disabled'}>Powtórki (${due})</button><button class="g" data-a="quick">Szybkie 5</button></div>`;
+  <button class="big" data-a="next" ${nl?'':'disabled'}>${nl?'Zaczynamy':'Wszystkie lekcje zaliczone'}</button>
+  <div class="grid2" style="margin-top:10px"><button class="sky" data-a="tab" data-v="learn">Kontynuuj naukę</button><button class="g" data-a="quick">Szybkie 5</button></div>
+  <div class="grid2 rowt">${tile(IC.cards,'#4FB0EA','Fiszki','',null,'cards')}${tile(IC.list,'#2FC4B8','Same odpowiedzi','',null,'answers')}</div>`;
+  return `<div class="dash"><div>${main}</div><aside>${calCard()}</aside></div>`;
 }
 function vLearn(){
-  return `<h1>Nauka</h1>`+units.map(u=>{
+  return `<h1 class="lt">Ścieżka</h1><div class="units">`+units.map(u=>{
     const done=u.lessons.filter(l=>S.done[l.id]!=null).length,sn=pool(u.id).filter(q=>S.p[q.id]).length,first=u.lessons.find(l=>S.done[l.id]==null),open=window.__open===u.id||(window.__open==null&&nextLesson(-1)&&nextLesson(-1).dz===u.id);
-    return `<div class="card unit"><button data-a="open" data-v="${u.id}"><span class="uic" style="background:${DC[u.id]}">${DI[u.id]}</span><div style="flex:1"><h3>${DZ[u.id]}</h3><div class="sm" style="color:var(--mut)">${sn} / ${u.total} pytań poznanych · ${done}/${u.lessons.length} lekcji</div><div class="bar" style="margin-top:6px"><i style="width:${sn/u.total*100}%;background:${DC[u.id]}"></i></div></div><span style="color:var(--mut)">${open?'⌄':'›'}</span></button>${open?`<div class="ls">${u.lessons.map((l,i)=>{const st=S.done[l.id],on=st!=null||(first&&first.id===l.id);return `<button class="les" data-a="lesson" data-v="${l.id}"><span class="c ${on?'d':''}" style="${on?'background:'+DC[u.id]:''}">${st!=null?'✓':i+1}</span><span>${esc(l.title)}${l.part?' · '+l.part:''}<small>${l.ids.length} pytań${st!=null?' · '+'★'.repeat(st)+'☆'.repeat(3-st):''}</small></span></button>`}).join('')}</div>`:''}</div>`}).join('');
+    return `<div class="card unit${open?' open':''}"><button data-a="open" data-v="${u.id}" aria-expanded="${open}"><span class="uic" style="background:${DC[u.id]}">${SG[u.id]}</span><div style="flex:1;min-width:0"><h3>${DZ[u.id]}</h3><div class="sm" style="color:var(--mut)">${sn} / ${u.total} pytań poznanych · ${done}/${u.lessons.length} lekcji</div><div class="bar" style="margin-top:8px"><i style="width:${sn/u.total*100}%;background:${DC[u.id]}"></i></div></div><span class="cv">${open?IC.chevd:IC.chev}</span></button>${open?`<div class="ls">${u.lessons.map((l,i)=>{const st=S.done[l.id],on=st!=null||(first&&first.id===l.id);return `<button class="les" data-a="lesson" data-v="${l.id}"><span class="c ${on?'d':''}" style="${on?'background:'+DC[u.id]:''}">${st!=null?'✓':i+1}</span><span>${esc(l.title)}${l.part?' · '+l.part:''}<small>${l.ids.length} pytań${st!=null?' · '+'★'.repeat(st)+'☆'.repeat(3-st):''}</small></span></button>`}).join('')}</div>`:''}</div>`}).join('')+`</div>`;
 }
-function tile(ic,col,t,sub,n,a,dis){return `<button class="tile" data-a="${a}" ${dis?'disabled':''}><span class="ic" style="background:${col}">${ic}</span><span><b>${t}</b><small>${sub}</small></span>${n!=null?`<span class="n">${n}</span>`:''}</button>`}
+function tile(ic,col,t,sub,n,a,dis){return `<button class="tile" data-a="${a}" ${dis?'disabled':''}><span class="ic" style="background:${col}">${ic}</span>${n!=null?`<span class="n">${n}</span>`:''}<span class="tt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`}
 function vArena(){
   const due=dueIds().length;
-  return `<h1>Arena</h1>${topicSel()}
-  <div class="card row"><img src="img/hero.png" width="64" height="64" alt=""><div style="flex:1"><h2 style="margin:0">Szybkie 5</h2><p class="sm" style="margin:0">Pięć pytań na rozgrzewkę, mniej niż 3 minuty.</p></div><button data-a="quick">Start</button></div>
+  return `<h1 class="lt">Arena</h1>${topicSel('card')}
+  <div class="card row q5"><img src="img/hero.png" width="72" height="74" alt=""><div style="flex:1"><h2 style="margin:0">Szybkie 5</h2><p class="sm" style="margin:0">Pięć pytań na rozgrzewkę, mniej niż 3 minuty.</p></div><button class="pillb" data-a="quick">Start</button></div>
   <div class="tag" style="margin:14px 0 8px">MOJE PYTANIA</div>
-  <div class="grid2" style="gap:0 10px">${tile('⭐','#3A7CA5','Zapisane','pytania z gwiazdką',S.bm.filter(i=>byId[i]).length,'saved',!S.bm.filter(i=>byId[i]).length)}${tile('🔥','#EF4048','Trudne','często mylone',weakIds().length,'weak',!weakIds().length)}${tile('🔁','#A9742A','Powtórki','na dziś',due,'due',!due)}${tile('➕','#2FC4B8','Spoza bazy','pytania dodatkowe',T.length,'extra')}</div>
+  <div class="grid2 tiles">${tile(IC.star,'#4FB0EA','Zapisane','pytania z gwiazdką',S.bm.filter(i=>byId[i]).length,'saved',!S.bm.filter(i=>byId[i]).length)}${tile(IC.flame,'#EF4048','Trudne','często mylone',weakIds().length,'weak',!weakIds().length)}${tile(IC.cycle,'#F5A300','Powtórki','na dziś',due,'due',!due)}${tile(IC.plus,'#2FC4B8','Spoza bazy','pytania dodatkowe',T.length,'extra')}</div>
   <div class="tag" style="margin:14px 0 8px">TRYBY NAUKI</div>
-  <div class="grid2" style="gap:0 10px">${tile('🗂️','#4FB0EA','Fiszki','znam / jeszcze raz',null,'cards')}${tile('✅','#2FC4B8','Same odpowiedzi','kucie z zasłanianiem',null,'answers')}</div>
+  <div class="grid2 tiles">${tile(IC.cards,'#4FB0EA','Fiszki','znam / jeszcze raz',null,'cards')}${tile(IC.list,'#2FC4B8','Same odpowiedzi','kucie z zasłanianiem',null,'answers')}</div>
   <div class="tag" style="margin:14px 0 8px">EGZAMINY</div>
-  <div class="card"><button class="tile" style="border:0;padding:0;margin:0" data-a="sim"><span class="ic" style="background:var(--blue)">📝</span><span><b>Symulacja LEK</b><small>200 pytań ze wszystkich działów, 4 godziny</small></span></button><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>Próbny LEK</h3><p class="sm">Losowe pytania z wybranego tematu lub całej bazy, bez podpowiedzi. Wynik dopiero na końcu. Próg zdawalności: 56%.</p><div class="seg" id="examN">${[50,100,200].map(n=>`<button class="${(window.__en||50)===n?'on':''}" data-a="en" data-v="${n}">${n}</button>`).join('')}</div><button class="big" data-a="exam">Start próbnego LEK</button>${S.bestExam?`<p class="sm" style="margin:8px 0 0">Twój rekord: ${S.bestExam}%</p>`:''}</div>`;
+  <div class="card"><button class="tile" style="border:0;padding:0;margin:0" data-a="sim"><span class="ic" style="background:var(--blue)">${IC.doc}</span><span><b>Symulacja LEK</b><small>200 pytań ze wszystkich działów, 4 godziny</small></span></button><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>Próbny LEK</h3><p class="sm">Losowe pytania z wybranego tematu lub całej bazy, bez podpowiedzi. Wynik dopiero na końcu. Próg zdawalności: 56%.</p><div class="seg" id="examN">${[50,100,200].map(n=>`<button class="${(window.__en||50)===n?'on':''}" data-a="en" data-v="${n}">${n}</button>`).join('')}</div><button class="big" data-a="exam">Start próbnego LEK</button>${S.bestExam?`<p class="sm" style="margin:8px 0 0">Twój rekord: ${S.bestExam}%</p>`:''}</div>`;
 }
 function vStats(){
-  if(!hasPro()){const l=level(S.xp),r=LV[l-1];return `<h1>Statystyki</h1><div class="card"><div class="tag">Poziom ${l}</div><h2 style="margin:0;font-size:22px">${r.t}</h2><p class="sm" style="margin:6px 0 0">⭐ ${S.xp} XP</p></div><div class="card"><h2>🔒 Szczegółowe statystyki są w PRO</h2><p class="sm">Postęp w działach, szacowany wynik, skuteczność i wyniki egzaminów próbnych.</p><button class="big" data-a="prem">${user?'Zobacz plany PRO':'Załóż konto, 3 dni PRO gratis'}</button></div>`}
+  if(!hasPro()){const l=level(S.xp),r=LV[l-1];return `<h1 class="lt">Statystyki</h1><div class="card"><div class="tag">Poziom ${l}</div><h2 style="margin:0;font-size:22px">${r.t}</h2><p class="sm" style="margin:6px 0 0">⭐ ${S.xp} XP</p></div><div class="card"><h2>🔒 Szczegółowe statystyki są w PRO</h2><p class="sm">Postęp w działach, szacowany wynik, skuteczność i wyniki egzaminów próbnych.</p><button class="big" data-a="prem">${user?'Zobacz plany PRO':'Załóż konto, 3 dni PRO gratis'}</button></div>`}
   const l=level(S.xp),r=LV[l-1],nx=LV[l],tot=S.p?Object.keys(S.p).filter(k=>!isExtra(k)&&byId[k]).reduce((a,k)=>[a[0]+S.p[k].n,a[1]+S.p[k].ok],[0,0]):[0,0],te=Object.keys(S.p).filter(k=>isExtra(k)&&byId[k]).reduce((a,k)=>[a[0]+S.p[k].n,a[1]+S.p[k].ok],[0,0]);
   const left=Q.length-seen(),dd=daysToExam(),need=dd>0?Math.ceil(left/dd):0;
-  return `<h1>Statystyki</h1>
+  return `<h1 class="lt">Statystyki</h1>
   <div class="card"><div class="tag">Poziom ${l}</div><div class="row"><h2 style="margin:0;font-size:22px">${r.t}</h2><span class="sp"></span><b>⭐ ${S.xp} XP</b></div><div class="bar" style="margin:10px 0"><i style="width:${nx?Math.min(100,(S.xp-r.xp)/(nx.xp-r.xp)*100):100}%"></i></div><p class="sm" style="margin:0">${nx?`Do kolejnego poziomu: ${nx.xp-S.xp} XP`:'Najwyższy poziom'}</p></div>
-  <div class="card"><h2 style="color:var(--link)">✔ Baza CEM</h2><div class="stats3" style="margin:0 0 12px"><div class="stat"><b>${est()}%</b><span>szac. wynik*</span></div><div class="stat"><b>${seen()}/${Q.length}</b><span>poznanych</span></div><div class="stat"><b>${tot[0]?Math.round(tot[1]/tot[0]*100):0}%</b><span>skuteczność</span></div></div>
+  <div class="card"><h2 class="cem">${IC.seal}Baza CEM</h2><div class="stats3" style="margin:0 0 12px"><div class="stat"><b>${est()}%</b><span>szac. wynik*</span></div><div class="stat"><b>${seen()}/${Q.length}</b><span>poznanych</span></div><div class="stat"><b>${tot[0]?Math.round(tot[1]/tot[0]*100):0}%</b><span>skuteczność</span></div></div>
   ${DZ.map((n,i)=>{const ids=pool(i),s=ids.filter(q=>S.p[q.id]).length,m=ids.filter(q=>(S.p[q.id]||{}).box>=3).length;return `<div class="pr"><b>${n}</b><span>poznane ${s}/${ids.length} · opanowane ${m}</span></div><div class="bar"><i style="width:${s/ids.length*100}%;background:${DC[i]}"></i></div>`}).join('')}
   ${dd>0&&left>0?`<p class="sm" style="margin-top:12px">Żeby poznać całą bazę przed egzaminem: ok. ${need} nowych pytań dziennie.</p>`:''}
   <p class="sm" style="margin:6px 0 0">* Orientacyjna ocena na podstawie Twoich odpowiedzi, nie gwarancja wyniku.</p></div>
@@ -301,23 +403,28 @@ function vStats(){
 const MN=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
 function calCard(){
   const now=new Date(),b=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=b.getFullYear(),m=b.getMonth(),dim=new Date(y,m+1,0).getDate(),lead=(b.getDay()+6)%7,tk=today();
-  let hit=0,act=0,cells='';
+  const K=d=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),isHit=d=>d>=1&&d<=dim&&!!(S.days[K(d)]&&S.days[K(d)].hit||S.frozen.includes(K(d)));
+  let hit=0,act=0,run=0,best=0,cells='',past=0;
   for(let i=0;i<lead;i++)cells+='<i></i>';
   for(let d=1;d<=dim;d++){
-    const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),dd=S.days[k],ok=dd&&dd.hit,fr=S.frozen.includes(k),an=dd&&dd.answered>0;
+    const k=K(d),dd=S.days[k],ok=dd&&dd.hit,fr=S.frozen.includes(k),an=dd&&dd.answered>0,col=(lead+d-1)%7;
+    if(k<=tk)past++;
     if(ok)hit++;if(an||ok)act++;
-    cells+=`<button class="cd${ok?' hit':fr?' fr':an?' an':''}${k===tk?' td':''}${k===calSel?' sel':''}${k>tk?' fu':''}" data-a="calday" data-v="${k}" aria-label="${d} ${MN[m]}">${d}</button>`;
+    if(ok||fr){run++;best=Math.max(best,run)}else run=0;
+    const st=(ok||fr)?' on'+(isHit(d-1)&&col>0?' jl':'')+(isHit(d+1)&&col<6?' jr':''):'';
+    cells+=`<button class="cd${ok?' hit':fr?' fr':an?' an':''}${st}${k===tk?' td':''}${k===calSel?' sel':''}${k>tk?' fu':''}" data-a="calday" data-v="${k}" aria-label="${d} ${MN[m]}${ok?', cel zaliczony':fr?', zamrożenie':an?', nauka':''}"><span>${d}</span></button>`;
   }
   let det='';
   if(calSel&&calSel.slice(0,7)===y+'-'+String(m+1).padStart(2,'0')){
-    const dd=S.days[calSel],dp=calSel.split('-'),lb=+dp[2]+' '+MN[+dp[1]-1].toLowerCase();
-    det=dd&&(dd.answered||dd.hit)?`<p class="caldet"><b>${lb}:</b> ${dd.hit?'cel zaliczony ✅':'cel niezaliczony'} · odpowiedzi: ${dd.answered||0}${dd.answered?' ('+Math.round((dd.correct||0)/dd.answered*100)+'% poprawnych)':''} · nowe pytania: ${(dd.uniq||[]).length} · ⭐ ${dd.xp||0} XP</p>`:`<p class="caldet"><b>${lb}:</b> ${S.frozen.includes(calSel)?'seria uratowana zamrożeniem ❄️':'brak nauki tego dnia'}</p>`;
+    const dd=S.days[calSel],dp=calSel.split('-');
+    det=dd&&(dd.answered||dd.hit)?`<div class="caldet"><div class="h"><b>${+dp[2]} ${MN[+dp[1]-1]}</b><span class="st ${dd.hit?'ok':''}">${dd.hit?'Cel zaliczony':'Cel niezaliczony'}</span></div><div class="m"><div><b>${dd.answered||0}</b><span>odpowiedzi</span></div><div><b>${dd.answered?Math.round((dd.correct||0)/dd.answered*100):0}%</b><span>poprawnych</span></div><div><b>${(dd.uniq||[]).length}</b><span>nowe pytania</span></div><div><b>${dd.xp||0}</b><span>XP</span></div></div></div>`:`<div class="caldet"><div class="h"><b>${+dp[2]} ${MN[+dp[1]-1]}</b><span class="st">${S.frozen.includes(calSel)?'Seria uratowana zamrożeniem':'Brak nauki tego dnia'}</span></div></div>`;
   }
-  const ch=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  return `<div class="card"><div class="calbox"><div class="calhead"><button class="cn" data-a="calprev" aria-label="Poprzedni miesiąc">${ch('M15 5l-7 7 7 7')}</button><h2>${MN[m]} ${y}</h2><button class="cn" data-a="calnext" aria-label="Następny miesiąc"${calOff>=0?' disabled':''}>${ch('M9 5l7 7-7 7')}</button></div>
-  <div class="calsum"><div><b>${hit}</b><span>${hit===1?'dzień z celem':'dni z celem'}</span></div><div><b>${act}</b><span>${act===1?'dzień nauki':'dni nauki'}</span></div></div>
-  <div class="cg"><b>Pn</b><b>Wt</b><b>Śr</b><b>Cz</b><b>Pt</b><b>So</b><b>Nd</b>${cells}</div>
-  <div class="lg"><span><i class="cd hit"></i>cel zaliczony</span><span><i class="cd an"></i>nauka</span><span><i class="cd fr"></i>zamrożenie</span></div>${det}</div></div>`;
+  const ch=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,pct=past?Math.round(hit/past*100):0;
+  return `<div class="card cal"><div class="calhead"><div class="t"><h2>${MN[m]}</h2><span>${y}</span></div><button class="cn" data-a="calprev" aria-label="Poprzedni miesiąc">${ch('M15 5l-7 7 7 7')}</button><button class="cn" data-a="calnext" aria-label="Następny miesiąc"${calOff>=0?' disabled':''}>${ch('M9 5l7 7-7 7')}</button></div>
+  <div class="calsum"><div><b>${hit}</b><span>${hit===1?'dzień z celem':'dni z celem'}</span></div><div><b>${act}</b><span>${act===1?'dzień nauki':'dni nauki'}</span></div><div><b>${best}</b><span>najdłuższa seria</span></div></div>
+  <div class="calbar" role="img" aria-label="Cel zaliczony w ${pct}% dni tego miesiąca"><i style="width:${pct}%"></i></div>
+  <div class="cg"><b>pn</b><b>wt</b><b>śr</b><b>cz</b><b>pt</b><b>sb</b><b>nd</b>${cells}</div>
+  <div class="lg"><span><i class="dt hit"></i>cel zaliczony</span><span><i class="dt an"></i>nauka bez celu</span><span><i class="dt fr"></i>zamrożenie</span></div>${det}</div>`;
 }
 function vProfile(){
   const l=level(S.xp),r=LV[l-1],nx=LV[l];
