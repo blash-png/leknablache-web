@@ -27,6 +27,9 @@ button.big{width:100%;padding:15px;font-size:17px}
 .tag{font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.02em}
 .msg{padding:10px 12px;border-radius:12px;background:var(--soft);color:var(--tx);margin-bottom:12px;font-size:14px}
 [hidden]{display:none!important}
+#topnav{display:none;gap:4px}#topnav button{background:none;color:var(--mut);padding:8px 12px;border-radius:10px;font-size:14px}#topnav button.on{background:var(--soft);color:var(--link)}
+#topnav button:focus-visible,.tabs button:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(min-width:900px){#topnav{display:flex}.tabs{display:none!important}.w{max-width:960px;padding-bottom:40px}#who{display:none}}
 /* dolna nawigacja */
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 .tabs div{display:flex;max-width:760px;width:100%}
@@ -92,7 +95,7 @@ a[href^="mailto"],a[href$="html"][style*="link"],a[data-a="levels"]{display:inli
 </head>
 <body>
 <div class="w">
-<nav class="top"><a class="b" href="index.html"><img src="img/logo.png" alt="">LEK Na Blachę</a><span id="who" class="tag"></span></nav>
+<nav class="top"><a class="b" href="index.html"><img src="img/logo.png" alt="">LEK Na Blachę</a><div id="topnav" role="tablist" aria-label="Sekcje"><button data-t="today">Dzisiaj</button><button data-t="learn">Ścieżka</button><button data-t="nauka">Nauka</button><button data-t="arena">Arena</button><button data-t="stats">Statystyki</button><button data-t="profile">Profil</button></div><span id="who" class="tag"></span></nav>
 <div id="msg" class="msg" hidden></div>
 
 <div id="loading" class="card"><p style="margin:0">Wczytywanie pytań…</p></div>
@@ -102,15 +105,16 @@ a[href^="mailto"],a[href$="html"][style*="link"],a[data-a="levels"]{display:inli
 
 <div class="tabs" id="tabs" hidden><div>
   <button data-t="today"><span class="i">☀️</span>Dzisiaj</button>
-  <button data-t="learn"><span class="i">📖</span>Nauka</button>
+  <button data-t="learn"><span class="i">🗺️</span>Ścieżka</button>
+  <button data-t="nauka" id="tabNauka"><span class="i">🧠</span>Nauka</button>
   <button data-t="arena"><span class="i">⚡</span>Arena</button>
-  <button data-t="stats"><span class="i">📊</span>Statystyki</button>
   <button data-t="profile"><span class="i">👤</span>Profil</button>
 </div></div>
 <div class="sess" id="sess" hidden><div class="in" id="sessIn"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <script src="nauka-config.js"></script>
+<script src="nauka-wiedza.js"></script>
 <script>
 "use strict";
 const C=window.LNB,$=id=>document.getElementById(id);
@@ -222,15 +226,15 @@ async function reset(){const em=$('em').value.trim();if(!em){msg('Wpisz adres e-
 
 /* ---------- widoki ---------- */
 function setTab(t){tab=t;render();window.scrollTo(0,0)}
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+document.querySelectorAll('#tabs button,#topnav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 function render(){
   $('who').textContent=user?user.email:'';
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-  const v=$('view');v.innerHTML=({today:vToday,learn:vLearn,arena:vArena,stats:vStats,profile:vProfile}[tab])();
-  bind(v);if(tab==='profile'){loadPlans();if(new URLSearchParams(location.search).get('buy'))setTimeout(()=>{const a=$('premium');a&&a.scrollIntoView({behavior:'smooth'})},300)}
+  document.querySelectorAll('#tabs button,#topnav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-current',b.dataset.t===tab?'page':'false')});
+  const v=$('view');v.innerHTML=({today:vToday,learn:vLearn,nauka:NK.view,arena:vArena,stats:vStats,profile:vProfile}[tab])();
+  bind(v);if(tab==='nauka')NK.bind(v);if(NK.tourOn())NK.tourShow();if(tab==='profile'){loadPlans();if(new URLSearchParams(location.search).get('buy'))setTimeout(()=>{const a=$('premium');a&&a.scrollIntoView({behavior:'smooth'})},300)}
 }
 function bind(root){
-  root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v));
+  root.querySelectorAll('[data-a]').forEach(b=>b.onclick=e=>{if(b.tagName==='A')e.preventDefault();act(b.dataset.a,b.dataset.v,b)});
   const ts=root.querySelector('#topicSel');if(ts)ts.onchange=()=>{topic=+ts.value;render()};
 }
 function topicSel(){return `<select id="topicSel" aria-label="Temat"><option value="-1">Wszystkie działy</option>${DZ.map((n,i)=>`<option value="${i}"${topic===i?' selected':''}>${n}</option>`).join('')}</select>`}
@@ -318,16 +322,17 @@ function vProfile(){
   const l=level(S.xp),r=LV[l-1],nx=LV[l];
   let acc;
   const rc=recov?`<div class="card"><h2>Ustaw nowe hasło</h2><p class="sm">Wpisz nowe hasło (min. 8 znaków).</p><input id="npw" type="password" autocomplete="new-password" placeholder="Nowe hasło" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:inherit;margin-bottom:10px"><button class="big" data-a="setpw">Zapisz hasło</button></div>`:'';
-  const promo=(sb&&user)?`<div class="card"><h2>Mam kod promocyjny</h2><p class="sm">Wpisz kod od nas, a dostaniesz dodatkowe dni PRO na tym koncie (działa też w aplikacji).</p><div class="row" style="margin-top:8px"><input id="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Np. LEK2027" aria-label="Kod promocyjny" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:600 16px Inter,sans-serif;text-transform:uppercase"><button data-a="redeem">Aktywuj</button></div></div>`:'';
+  const promo=(sb&&user)?`<div class="card" id="codeCard"><h2>Wpisz kod</h2><p class="sm">Kod od nas dolicza dni PRO do Twojego konta (strona i aplikacja). Jeśli masz już PRO, dni dodają się na końcu, nic się nie skraca. Kod niczego nie kupuje.</p><div class="row" style="margin-top:8px"><input id="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Np. LEK2027" aria-label="Kod" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font:600 16px Inter,sans-serif;text-transform:uppercase;margin:0"><button data-a="redeem" id="redeemBtn">Aktywuj</button></div><p class="sm" style="margin:10px 0 0">Masz kod z App Store (subskrypcja w aplikacji na iPhone)? <a href="https://apps.apple.com/redeem?ctx=offercodes&id=6841696525" target="_blank" rel="noopener" style="color:var(--link)">Zrealizuj go u Apple</a>, a dostęp pojawi się na koncie po otwarciu aplikacji.</p></div>`:'';
   if(!sb)acc=`<div class="card"><h2>Tryb lokalny</h2><p class="sm" style="margin:0">Konta nie są skonfigurowane. Nauka działa lokalnie w tej przeglądarce.</p></div>`;
   else if(user)acc=`<div class="card"><h2>Konto</h2><p>${esc(user.email)}</p><p class="sm">Konto synchronizuje postęp między stroną a iPhonem i przechowuje Twój dostęp PRO. Nowe konto ma 3 dni PRO za darmo.</p><div class="row"><button class="g" data-a="sync">Synchronizuj teraz</button><button class="g" data-a="logout">Wyloguj</button></div><p class="sm" style="margin:12px 0 0"><a href="#" data-a="delacc" style="color:#c0392b">Usuń konto</a></p></div>`;
   else acc=`<div class="card"><h2 id="authT">${authMode==='login'?'Zaloguj się':'Załóż konto'}</h2><p class="sm">Jedno konto na stronie i w aplikacji na iPhone'a. Konto jest darmowe i daje 3 dni PRO na próbę. Bez konta postęp zapisuje się tylko w tej przeglądarce.</p><input id="em" type="email" autocomplete="email" placeholder="E-mail"><input id="pw" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" placeholder="Hasło (min. 8 znaków)"><div class="row"><button id="go" data-a="auth">${authMode==='login'?'Zaloguj':'Zarejestruj'}</button><button class="g" data-a="swap">${authMode==='login'?'Załóż konto':'Mam już konto'}</button><span class="sp"></span>${authMode==='login'?'<button class="g" data-a="reset">Nie pamiętam hasła</button>':''}</div></div>`;
   let prem='';
   if(sb&&user){const end=access.period_end?new Date(access.period_end).toLocaleDateString('pl-PL'):'';
-    prem=hasAccess?`<div class="card" id="premium"><h2>PRO aktywne</h2><p class="sm" style="margin:0">Masz dostęp bez limitu${end?' do '+end:''}. ${access.source==='apple'?'Subskrypcją z App Store zarządzasz w ustawieniach iPhone\'a (Apple ID, Subskrypcje).':'Płatność została zrobiona na stronie.'}</p></div>`
-    :`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm">${inTrial()?'Masz 3 dni PRO na próbę ('+trialLeft()+' '+(trialLeft()==1?'dzień':'dni')+' do końca). ':''}PRO to brak limitu ${FREE} pytań dziennie, statystyki i tryb egzaminu, wyjaśnienia do pytań oraz fiszki. Działa na stronie i w aplikacji, na tym samym koncie. Ceny brutto w PLN.${pendingPay?' <b>Płatność czeka na potwierdzenie.</b>':''}</p><div class="plans" id="plans"></div></div>`}
-  else if(sb)prem=`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm" style="margin:0">Załóż konto, a dostaniesz 3 dni PRO za darmo. PRO zdejmuje limit pytań i odblokowuje statystyki, tryb egzaminu i wyjaśnienia.</p></div>`;
+    prem=hasAccess?`<div class="card" id="premium"><h2>PRO aktywne</h2><p class="sm" style="margin:0">Masz dostęp bez limitu${end?' do '+end:''}. ${access.source==='apple'?'Subskrypcją z App Store zarządzasz w ustawieniach iPhone\'a (Apple ID, Subskrypcje).':'Płatność została zrobiona na stronie.'}</p><button class="g" style="margin-top:10px" data-a="codefocus" id="codeBtn">🎟️ Wpisz kod</button></div>`
+    :`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm">${inTrial()?'Masz 3 dni PRO na próbę ('+trialLeft()+' '+(trialLeft()==1?'dzień':'dni')+' do końca). ':''}PRO to brak limitu ${FREE} pytań dziennie, statystyki i tryb egzaminu, wyjaśnienia do pytań oraz fiszki. Działa na stronie i w aplikacji, na tym samym koncie. Ceny brutto w PLN.${pendingPay?' <b>Płatność czeka na potwierdzenie.</b>':''}</p><div class="plans" id="plans"></div><button class="big g" style="margin-top:12px" data-a="codefocus" id="codeBtn">🎟️ Wpisz kod</button></div>`}
+  else if(sb)prem=`<div class="card" id="premium"><h2>LEK Na Blachę PRO</h2><p class="sm" style="margin:0">Załóż konto, a dostaniesz 3 dni PRO za darmo. PRO zdejmuje limit pytań i odblokowuje statystyki, tryb egzaminu i wyjaśnienia.</p><button class="big g" style="margin-top:12px" data-a="codefocus" id="codeBtn">🎟️ Wpisz kod</button></div>`;
   return `<h1>Profil</h1><div class="card row"><img src="img/hero.png" width="64" height="64" alt=""><div><h2 style="margin:0">Poziom ${l} · ${r.t}</h2><span class="sm" style="color:var(--mut)">${S.xp} XP${nx?' · do następnego poziomu '+(nx.xp-S.xp):''}</span></div></div>
+  <div class="grid2" style="margin-bottom:12px"><button class="g" data-a="tab" data-v="stats">📊 Statystyki</button><button class="g" data-a="tour" id="tourAgain">🧭 Uruchom poradnik</button></div>
   ${rc}${acc}${prem}${promo}
   <div class="card"><h2>Efekty</h2><div class="row"><span>Dźwięki i wibracje</span><span class="sp"></span><button class="g" data-a="fxsnd">${FXP.snd?'Włączone':'Wyłączone'}</button></div><div class="row" style="margin-top:10px"><span>Animacje i konfetti</span><span class="sp"></span><button class="g" data-a="fxanim">${FXP.anim?'Włączone':'Wyłączone'}</button></div></div>
   <div class="card"><h2>Dzienny cel</h2><div class="row"><span>Pytania dziennie: <b>${S.goalQ}</b></span><span class="sp"></span><button class="g" data-a="goal" data-v="-5">−</button><button class="g" data-a="goal" data-v="5">+</button></div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><label class="sm" for="exd">Data LEK</label><input id="exd" type="date" value="${S.exam}" data-a="exd"></div>
@@ -339,15 +344,19 @@ function levelsModal(){
 }
 
 /* ---------- akcje ---------- */
-function act(a,v){
+function act(a,v,el){
   switch(a){
+    case 'nk':NK.act(v,el);break;
+    case 'tab':setTab(v);break;
+    case 'tour':setTab('today');NK.tourStart(true);break;
+    case 'codefocus':{const i=$('promo');if(i){i.focus({preventScroll:false})}else{authMode='login';msg('Zaloguj się, aby wpisać kod. Kod przypisze dni PRO do Twojego konta.');const e=$('em');e&&e.focus()}}break;
     case 'prem':setTab('profile');break;
     case 'fxsnd':FXP.snd=!FXP.snd;FXsave();if(FXP.snd)sfx('ok',1);render();break;
     case 'fxanim':FXP.anim=!FXP.anim;FXsave();if(FXP.anim)confetti(60);render();break;
     case 'calprev':calOff--;calSel='';render();break;
     case 'calnext':if(calOff<0){calOff++;calSel=''}render();break;
     case 'calday':calSel=calSel===v?'':v;render();break;
-    case 'redeem':{const c=(($('promo')||{}).value||'').trim();if(!c){msg('Wpisz kod.');break}const ER={invalid:'Nieprawidłowy lub nieaktywny kod.',expired:'Ten kod wygasł.',used_up:'Ten kod został już wykorzystany maksymalną liczbę razy.',already:'Ten kod został już użyty na Twoim koncie.',rate_limit:'Za dużo prób. Spróbuj za godzinę.',auth:'Zaloguj się, aby wpisać kod.'};sb.rpc('redeem_promo',{p_code:c}).then(async({data,error})=>{if(error||!data){msg('Nie udało się sprawdzić kodu. Spróbuj ponownie.');return}if(data.ok){await loadAccess();msg('Kod przyjęty: dodano '+data.days+' dni PRO.')}else msg(ER[data.error]||'Nieprawidłowy kod.');render()});break}
+    case 'redeem':{const c=(($('promo')||{}).value||'').trim();if(!c){msg('Wpisz kod.');break}const ER={invalid:'Nieprawidłowy lub nieaktywny kod.',expired:'Ten kod wygasł.',used_up:'Ten kod został już wykorzystany maksymalną liczbę razy.',already:'Ten kod został już użyty na Twoim koncie.',rate_limit:'Za dużo prób. Spróbuj za godzinę.',auth:'Zaloguj się, aby wpisać kod.'};const bt=$('redeemBtn');if(bt){if(bt.disabled)break;bt.disabled=true}sb.rpc('redeem_promo',{p_code:c}).then(async({data,error})=>{if(bt)bt.disabled=false;if(error||!data){msg('Nie udało się sprawdzić kodu. Spróbuj ponownie.');return}if(data.ok){await loadAccess();const u=data.until?new Date(data.until).toLocaleDateString('pl-PL'):'';msg((data.already?'Ten kod jest już aktywny na Twoim koncie':'Kod przyjęty: dodano '+data.days+' dni PRO')+(u?'. PRO do '+u+'.':'.'))}else msg(ER[data.error]||'Nieprawidłowy kod.');render()});break}
     case 'setpw':{const np=($('npw')||{}).value||'';if(np.length<8){msg('Hasło musi mieć co najmniej 8 znaków.');break}sb.auth.updateUser({password:np}).then(({error})=>{if(error){msg('Nie udało się zmienić hasła. Poproś o nowy link.');return}recov=false;msg('Hasło zmienione. Jesteś zalogowany.');render()});break}
     case 'levels':levelsModal();break;
     case 'next':{const l=nextLesson(topic);l&&startLesson(l)}break;
@@ -382,7 +391,7 @@ function simIds(){
   for(let i=0;rest>0;i=(i+1)%10,rest--)cnt[i]++;
   by.forEach((a,i)=>out.push(...shuffle(a).slice(0,cnt[i]).map(q=>q.id)));return shuffle(out);
 }
-function openSess(html,after){sess=sess||{};$('sessIn').innerHTML=html;$('sess').hidden=false;document.body.style.overflow='hidden';$('sess').scrollTop=0;$('sessIn').querySelectorAll('[data-a]').forEach(b=>{if(!b.onclick)b.onclick=()=>act(b.dataset.a,b.dataset.v)});after&&after()}
+function openSess(html,after){sess=sess||{};$('sessIn').innerHTML=html;$('sess').hidden=false;document.body.style.overflow='hidden';$('sess').scrollTop=0;$('sessIn').querySelectorAll('[data-a]').forEach(b=>{if(!b.onclick)b.onclick=()=>act(b.dataset.a,b.dataset.v,b)});after&&after()}
 function closeSess(){clearInterval(window.__tm);sess=null;$('sess').hidden=true;document.body.style.overflow='';render()}
 
 /* ---------- sesja pytań ---------- */
@@ -593,7 +602,10 @@ function renderAns(){
     else if(qp.get('paid')){tab='profile';if(qp.get('paid')==='pending'&&user){let n=0;const t=setInterval(async()=>{await loadAccess();render();if(hasAccess||++n>20){clearInterval(t);if(hasAccess)msg('Płatność potwierdzona. PRO aktywne.')}},4000)}}
     else if(qp.get('login')&&!user)tab='profile';
   }
+  if(qp.get('nauka'))tab='nauka';
+  if(qp.get('code')){tab='profile';setTimeout(()=>act('codefocus'),400)}
   render();
+  setTimeout(()=>{if(!sess)NK.tourStart(false)},600);
 })();
 window.addEventListener('beforeunload',()=>{save()});
 </script>

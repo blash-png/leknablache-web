@@ -1,0 +1,666 @@
+{
+ "generated": "2026-12-07",
+ "questions": 3052,
+ "covered_by_rules": 3052,
+ "missing": [],
+ "duplicates_merged": 33,
+ "flagged": 60,
+ "flagged_ids": [
+  "0_1_48",
+  "0_1_52",
+  "0_1_67",
+  "0_1_70",
+  "0_1_74",
+  "0_1_87",
+  "0_1_98",
+  "0_1_106",
+  "0_1_109",
+  "0_2_8",
+  "0_2_25",
+  "0_2_27",
+  "1_1_48",
+  "2_1_274",
+  "3_2_23",
+  "4_1_204",
+  "6_1_15",
+  "6_1_20",
+  "6_1_24",
+  "6_1_47",
+  "6_1_116",
+  "6_1_168",
+  "6_1_185",
+  "6_1_207",
+  "6_1_221",
+  "6_1_224",
+  "6_1_259",
+  "6_1_305",
+  "6_1_320",
+  "6_1_332",
+  "6_1_337",
+  "6_1_348",
+  "6_1_356",
+  "6_1_362",
+  "7_1_342",
+  "8_1_7",
+  "8_1_12",
+  "8_1_39",
+  "8_1_54",
+  "8_1_93",
+  "8_1_101",
+  "8_1_117",
+  "8_1_158",
+  "8_1_180",
+  "8_1_189",
+  "8_2_2",
+  "8_2_6",
+  "8_2_36",
+  "9_1_8",
+  "9_1_27",
+  "9_1_40",
+  "9_1_42",
+  "9_1_61",
+  "9_1_72",
+  "9_1_81",
+  "9_2_10",
+  "9_2_30",
+  "9_2_74",
+  "9_3_121",
+  "9_3_131"
+ ],
+ "linked_to_topics": 2488,
+ "unlinked_by_subject": {
+  "0": 11,
+  "1": 79,
+  "2": 93,
+  "3": 64,
+  "4": 150,
+  "6": 88,
+  "7": 41,
+  "8": 26,
+  "9": 12
+ },
+ "problems": [
+  {
+   "id": "1_1_202",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "1_1_223",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "1_1_267",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "1_1_309",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "1_1_323",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_99",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_100",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_162",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_179",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_210",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_240",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_250",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_257",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_273",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_280",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_284",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_291",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_293",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_366",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_375",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_380",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_392",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_456",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_460",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_471",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_501",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_1_504",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_6",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_10",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_11",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_12",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_13",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_16",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_17",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_18",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_19",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_20",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_26",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_27",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_32",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_53",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_63",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_64",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_65",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_2_69",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_3_568",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "2_3_587",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_48",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_58",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_62",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_86",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_97",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_100",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_102",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_106",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_108",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_111",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_115",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_121",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_138",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_142",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_164",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_176",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_187",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_1_202",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "3_2_28",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_31",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_36",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_84",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_100",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_102",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_106",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_107",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_108",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_122",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_131",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_133",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_172",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_198",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_217",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_221",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_225",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_240",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_245",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_247",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_265",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_268",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_1_269",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "4_2_10",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_71",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_105",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_134",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_139",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_166",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_169",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_195",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_241",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_253",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_264",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_303",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_323",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_1_330",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_2_6",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_2_7",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_2_9",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "6_2_24",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_34",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_72",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_90",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_102",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_144",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_158",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_166",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_179",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_180",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_195",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_197",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_211",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_257",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_273",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_275",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_293",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_304",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_318",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_320",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_326",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_1_334",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_2_11",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_2_37",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_2_63",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_2_88",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_2_121",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_2_143",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "7_3_444",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_1_100",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_1_130",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_1_142",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_1_144",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_1_152",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_1_187",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_2_18",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_2_31",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_2_43",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_2_53",
+   "issue": "brak wyjaśnienia/zasady"
+  },
+  {
+   "id": "8_2_60",
+   "issue": "brak wyjaśnienia/zasady"
+  }
+ ],
+ "problems_count": 145,
+ "topics": 134
+}
