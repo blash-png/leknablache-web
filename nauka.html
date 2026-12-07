@@ -71,10 +71,15 @@ a[href^="mailto"],a[href$="html"][style*="link"],a[data-a="levels"]{display:inli
 .seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;background:var(--soft);color:var(--link);padding:9px}.seg button.on{background:var(--blue);color:#fff}
 .pr{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:8px 0 3px;color:var(--tx);font-weight:600}.pr span{color:var(--mut);font-weight:500}
 @media(min-width:700px){.w{padding-top:20px}}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}.cg b{font-size:11px;color:var(--mut);text-align:center}.cg i{display:block}
-.cd{border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:10px;aspect-ratio:1;font:600 13px Inter,sans-serif;cursor:pointer;padding:0}.cd.an{background:var(--soft)}.cd.hit{background:var(--ok);border-color:var(--ok);color:#fff}.cd.fr{background:var(--blue);border-color:var(--blue);color:#fff}.cd.td{outline:2px solid var(--gold);outline-offset:1px}.cd.sel{box-shadow:0 0 0 2px var(--link)}
-.cn{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;width:40px;height:40px;font-size:22px;cursor:pointer}.cn:disabled{opacity:.35;cursor:default}
-.lg{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:4px}.lg .cd{display:inline-block;width:12px;height:12px;aspect-ratio:auto;border-radius:4px;cursor:default;vertical-align:middle}
+.calbox{max-width:460px;margin-inline:auto}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}.cg b{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--mut);text-align:center;padding-bottom:2px}.cg i{display:block}
+.cd{position:relative;border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:12px;height:44px;font:600 14px Inter,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.cd:hover{transform:translateY(-1px)}.cd.an{background:var(--soft);border-color:var(--soft)}.cd.hit{background:var(--ok);border-color:var(--ok);color:#fff}.cd.hit::after{content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.9}.cd.fr{background:var(--blue);border-color:var(--blue);color:#fff}.cd.td{outline:2px solid var(--gold);outline-offset:2px;font-weight:800}.cd.sel{box-shadow:0 0 0 3px var(--link)}.cd.fu{opacity:.4;cursor:default;pointer-events:none}
+.cn{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;width:44px;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none}.cn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.cn:disabled{opacity:.3;cursor:default}
+.calhead{display:flex;align-items:center;gap:12px}.calhead h2{margin:0;flex:1;text-align:center;font-size:20px}
+.calsum{display:flex;gap:10px;margin-top:16px}.calsum div{flex:1;background:var(--soft);border-radius:12px;padding:10px 12px;text-align:center}.calsum b{display:block;font-size:22px;line-height:1.1}.calsum span{font-size:12px;color:var(--mut)}
+.lg{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:12px;color:var(--mut)}.lg span{display:inline-flex;gap:6px;align-items:center}.lg .cd{display:inline-block;width:12px;height:12px;height:12px;border-radius:4px;cursor:default;pointer-events:none}.lg .cd::after{display:none}
+.caldet{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px}
 .fxp{position:fixed;left:50%;bottom:52%;transform:translateX(-50%);font:800 28px Inter,sans-serif;color:var(--ok);text-shadow:0 2px 0 rgba(0,0,0,.12);pointer-events:none;z-index:99;animation:fxup 1s ease-out forwards}
 @keyframes fxup{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
 .fxt{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:var(--blue);color:#fff;border-radius:18px;padding:12px 22px;font:800 22px Inter,sans-serif;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.25);pointer-events:none;z-index:100;animation:fxpop 1.5s ease-out forwards}.fxt small{display:block;font:600 13px Inter,sans-serif;opacity:.9;margin-top:2px}.fxt.cmb{background:#E8590C}.fxt.goal{background:var(--ok)}.fxt.lvl{background:#7C4DFF}
@@ -296,16 +301,18 @@ function calCard(){
   for(let d=1;d<=dim;d++){
     const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),dd=S.days[k],ok=dd&&dd.hit,fr=S.frozen.includes(k),an=dd&&dd.answered>0;
     if(ok)hit++;if(an||ok)act++;
-    cells+=`<button class="cd${ok?' hit':fr?' fr':an?' an':''}${k===tk?' td':''}${k===calSel?' sel':''}" data-a="calday" data-v="${k}" aria-label="${d} ${MN[m]}">${d}</button>`;
+    cells+=`<button class="cd${ok?' hit':fr?' fr':an?' an':''}${k===tk?' td':''}${k===calSel?' sel':''}${k>tk?' fu':''}" data-a="calday" data-v="${k}" aria-label="${d} ${MN[m]}">${d}</button>`;
   }
   let det='';
   if(calSel&&calSel.slice(0,7)===y+'-'+String(m+1).padStart(2,'0')){
     const dd=S.days[calSel],dp=calSel.split('-'),lb=+dp[2]+' '+MN[+dp[1]-1].toLowerCase();
-    det=dd&&(dd.answered||dd.hit)?`<p class="sm" style="margin:10px 0 0"><b>${lb}:</b> ${dd.hit?'cel zaliczony ✅':'cel niezaliczony'} · odpowiedzi: ${dd.answered||0}${dd.answered?' ('+Math.round((dd.correct||0)/dd.answered*100)+'% poprawnych)':''} · nowe pytania: ${(dd.uniq||[]).length} · ⭐ ${dd.xp||0} XP</p>`:`<p class="sm" style="margin:10px 0 0"><b>${lb}:</b> ${S.frozen.includes(calSel)?'seria uratowana zamrożeniem ❄️':'brak nauki tego dnia'}</p>`;
+    det=dd&&(dd.answered||dd.hit)?`<p class="caldet"><b>${lb}:</b> ${dd.hit?'cel zaliczony ✅':'cel niezaliczony'} · odpowiedzi: ${dd.answered||0}${dd.answered?' ('+Math.round((dd.correct||0)/dd.answered*100)+'% poprawnych)':''} · nowe pytania: ${(dd.uniq||[]).length} · ⭐ ${dd.xp||0} XP</p>`:`<p class="caldet"><b>${lb}:</b> ${S.frozen.includes(calSel)?'seria uratowana zamrożeniem ❄️':'brak nauki tego dnia'}</p>`;
   }
-  return `<div class="card"><div class="row"><button class="cn" data-a="calprev" aria-label="Poprzedni miesiąc">‹</button><h2 style="margin:0;flex:1;text-align:center">${MN[m]} ${y}</h2><button class="cn" data-a="calnext" aria-label="Następny miesiąc"${calOff>=0?' disabled':''}>›</button></div>
+  const ch=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  return `<div class="card"><div class="calbox"><div class="calhead"><button class="cn" data-a="calprev" aria-label="Poprzedni miesiąc">${ch('M15 5l-7 7 7 7')}</button><h2>${MN[m]} ${y}</h2><button class="cn" data-a="calnext" aria-label="Następny miesiąc"${calOff>=0?' disabled':''}>${ch('M9 5l7 7-7 7')}</button></div>
+  <div class="calsum"><div><b>${hit}</b><span>${hit===1?'dzień z celem':'dni z celem'}</span></div><div><b>${act}</b><span>${act===1?'dzień nauki':'dni nauki'}</span></div></div>
   <div class="cg"><b>Pn</b><b>Wt</b><b>Śr</b><b>Cz</b><b>Pt</b><b>So</b><b>Nd</b>${cells}</div>
-  <p class="sm" style="margin:10px 0 0">W tym miesiącu: cel zaliczony ${hit} ${hit===1?'dzień':'dni'}, nauka w ${act} ${act===1?'dniu':'dniach'}. <span class="lg"><i class="cd hit"></i> cel <i class="cd an"></i> nauka <i class="cd fr"></i> zamrożenie</span></p>${det}</div>`;
+  <div class="lg"><span><i class="cd hit"></i>cel zaliczony</span><span><i class="cd an"></i>nauka</span><span><i class="cd fr"></i>zamrożenie</span></div>${det}</div></div>`;
 }
 function vProfile(){
   const l=level(S.xp),r=LV[l-1],nx=LV[l];
