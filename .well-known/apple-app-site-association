@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["22FJC7J5C9.pl.leknablache.app"],
+        "components": [
+          {"/": "/otworz*", "comment": "przycisk Otwórz w aplikacji"},
+          {"/": "/nauka.html*"}
+        ]
+      }
+    ]
+  }
+}
