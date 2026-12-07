@@ -54,7 +54,7 @@ nav .login{background:var(--royal);color:#fff!important;font-weight:650!importan
 .hero .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;color:var(--mist);font-size:.93rem}
 .hero .facts b{color:#fff;font-variant-numeric:tabular-nums}
 .stage{position:relative;min-height:500px}
-.stage .phone{position:absolute;right:0;top:0;width:min(300px,64%);filter:drop-shadow(0 40px 60px rgba(0,0,0,.5))}
+.stage .phone{position:absolute;right:0;top:0;width:min(300px,64%);height:auto;filter:drop-shadow(0 40px 60px rgba(0,0,0,.5))}
 .stage .glow{position:absolute;inset:8% 0 0 20%;background:radial-gradient(closest-side,rgba(43,107,224,.45),transparent);z-index:-1}
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px;padding-block:32px 48px}.stage{min-height:0;display:grid;gap:16px}.stage .phone{display:none}}
 
@@ -106,7 +106,7 @@ section h2{font-size:clamp(1.9rem,3.4vw,2.7rem);max-width:18ch}
 /* prawdziwe ekrany */
 .shots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px 2px 12px;scrollbar-width:thin}
 .shots figure{margin:0;scroll-snap-align:start}
-.shots img{width:100%;height:auto;border-radius:28px}
+.shots img{width:100%;height:auto;aspect-ratio:709/1495;object-fit:contain;object-position:bottom}
 .shots figcaption{margin-top:12px}.shots figcaption b{display:block;color:#fff;font-weight:650}.shots figcaption span{color:var(--mist);font-size:.92rem}
 
 /* cennik */
