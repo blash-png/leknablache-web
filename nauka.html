@@ -8,8 +8,8 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#EAF6FD;--card:#fff;--tx:#0B1726;--mut:#3A4C63;--blue:#2B6BE0;--soft:#D8EDFA;--ok:#14742F;--bad:#B3261E;--gold:#FFD23F;--line:#D3E3F0;--warn:#8A4F00;--link:#1F56C4}
-@media(prefers-color-scheme:dark){:root{--bg:#0D1B2E;--card:#16273F;--tx:#F2F7FD;--mut:#BCCBDE;--blue:#5B93F0;--soft:#213856;--ok:#4ADE6B;--bad:#FF8A80;--line:#243A58;--warn:#FFB84D;--link:#8DB8FF}}
+/* paleta jak w aplikacji iOS (ciemny granat) */
+:root{color-scheme:dark;--bg:#0D1B2E;--card:#16273F;--tx:#F2F7FD;--mut:#BCCBDE;--blue:#2B6BE0;--soft:#213856;--ok:#4ADE6B;--bad:#FF8A80;--gold:#FFD23F;--line:#243A58;--warn:#FFB84D;--link:#8DB8FF}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 .w{max-width:760px;margin:0 auto;padding:12px 16px 96px}
@@ -31,10 +31,10 @@ button.big{width:100%;padding:15px;font-size:17px}
 #topnav button:focus-visible,.tabs button:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(min-width:900px){#topnav{display:flex}.tabs{display:none!important}.w{max-width:960px;padding-bottom:40px}#who{display:none}}
 /* dolna nawigacja */
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(13,27,46,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 .tabs div{display:flex;max-width:760px;width:100%}
 .tabs button{flex:1;background:none;color:var(--mut);padding:6px 2px;font-size:11px;font-weight:700;border-radius:10px}
-.tabs button .i{display:block;font-size:22px;line-height:1.1}.tabs button.on{color:var(--blue)}
+.tabs button .i{display:block;font-size:22px;line-height:1.1}.tabs button.on{color:#5B93F0}
 /* kafelki */
 .stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:12px;color:var(--mut)}

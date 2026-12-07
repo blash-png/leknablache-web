@@ -9,12 +9,12 @@ const NK = (() => {
   const css = `
 .nk h1{margin-bottom:6px}.nk .lead{margin:0 0 14px}
 .nk .hl-y{background:#FFF2A8;color:#5A4700}.nk .hl-r{background:#FFD9D9;color:#8A1111}.nk .hl-g{background:#D5F5DE;color:#0E5A2A}.nk .hl-b{background:#D9E8FF;color:#0F3D85}.nk .hl-m{background:#F1DCFF;color:#5A1A85}
-@media(prefers-color-scheme:dark){.nk .hl-y{background:#5C4D00;color:#FFF0A0}.nk .hl-r{background:#5E1F1F;color:#FFC7C7}.nk .hl-g{background:#16432A;color:#B8F2CB}.nk .hl-b{background:#1B3A68;color:#C5DCFF}.nk .hl-m{background:#47235F;color:#ECD2FF}}
+@media all{.nk .hl-y{background:#5C4D00;color:#FFF0A0}.nk .hl-r{background:#5E1F1F;color:#FFC7C7}.nk .hl-g{background:#16432A;color:#B8F2CB}.nk .hl-b{background:#1B3A68;color:#C5DCFF}.nk .hl-m{background:#47235F;color:#ECD2FF}}
 .nk [class^=hl-]{padding:0 4px;border-radius:5px;font-weight:650;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .nk.focus .nb li,.nk.focus .nb p{color:color-mix(in srgb,var(--mut) 55%,transparent)}.nk.focus [class^=hl-]{color:inherit;filter:none}
 .nk .hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .nk .ht{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;color:var(--tx);display:flex;flex-direction:column;gap:6px;min-height:128px;position:relative;overflow:hidden}
-.nk .ht:hover{border-color:var(--blue)}.nk .ht .e{font-size:28px}.nk .ht b{font-size:17px}.nk .ht small{color:var(--mut);font-weight:500;font-size:13px}
+.nk .ht.wide{grid-column:1/-1;min-height:110px}.nk .ht:hover{border-color:var(--blue)}.nk .ht .e{font-size:28px}.nk .ht b{font-size:17px}.nk .ht small{color:var(--mut);font-weight:500;font-size:13px}
 .nk .ht .k{position:absolute;right:12px;top:12px;font:800 12px Inter,sans-serif;background:var(--soft);color:var(--link);border-radius:99px;padding:3px 9px}
 .nk .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}.nk .chips::-webkit-scrollbar{display:none}
 .nk .chip{flex:none;background:var(--card);border:1px solid var(--line);color:var(--tx);padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700}
@@ -88,14 +88,12 @@ const NK = (() => {
 
   /* ---------- widoki ---------- */
   function vHome() {
-    const T = D.tematy, R = D.zasady, K = D.skale, W = D.wytyczne;
-    const nR = R ? R.reduce((a, s) => a + s.cats.reduce((b, c) => b + c.rules.length, 0), 0) : '…';
+    const T = D.tematy, K = D.skale, W = D.wytyczne;
     const done = Object.keys(prog().done).length;
-    return `<h1>Nauka</h1><p class="lead">Interaktywne lekcje z kolorowymi oznaczeniami, fiszkami i quizami. Każda zasada prowadzi do pytania z bazy.</p>
+    return `<h1>Nauka</h1><p class="lead">Interaktywne lekcje z Twoich przewodników: kolorowe oznaczenia, fiszki, quizy, skale z kalkulatorami i najnowsze wytyczne.</p>
     <div class="search"><input id="nkq" type="search" placeholder="Szukaj: Wells, wstrząs, klauzula sumienia…" value="${esc(st.q)}" aria-label="Szukaj w Nauce"></div>
     ${st.q ? vSearch() : `<div class="hub" id="nkHub">
-      <button class="ht" data-a="nk" data-v="go:topics" id="nkTopics"><span class="k">${T ? T.length : '…'}</span><span class="e">📚</span><b>Lekcje tematyczne</b><small>Choroby i zagadnienia w pigułce, krok po kroku${done ? ` · opanowane: ${done}` : ''}</small></button>
-      <button class="ht" data-a="nk" data-v="go:rules" id="nkRules"><span class="k">${nR}</span><span class="e">🎯</span><b>Zasady z pytań</b><small>Zasada, pułapka i mnemotechnika z każdego pytania bazy</small></button>
+      <button class="ht wide" data-a="nk" data-v="go:topics" id="nkTopics"><span class="k">${T ? T.length : '…'}</span><span class="e">📚</span><b>Lekcje z przewodników</b><small>Twoje materiały: 8 przewodników LEK oraz Interna i Onkologia ze stażu. Kolory, fiszki, quizy, kroki leczenia${done ? ` · opanowane: ${done}` : ''}</small></button>
       <button class="ht" data-a="nk" data-v="go:scales" id="nkScales"><span class="k">${K ? K.length : '…'}</span><span class="e">🧮</span><b>Skale i kalkulatory</b><small>Policz wynik na żywo: GCS, Wells, CHA₂DS₂-VA, Apgar…</small></button>
       <button class="ht" data-a="nk" data-v="go:guides" id="nkGuides"><span class="k">${W ? W.guidelines.length : '…'}</span><span class="e">🆕</span><b>Wytyczne</b><small>Najnowsze wytyczne wg przedmiotów, zmiany zaznaczone</small></button>
     </div>
@@ -111,7 +109,7 @@ const NK = (() => {
     return (T.length ? `<div class="grp">Lekcje</div>${T.map(topicLi).join('')}` : '') + (K.length ? `<div class="grp">Skale</div>${K.map(scaleLi).join('')}` : '') +
       (W.length ? `<div class="grp">Wytyczne</div>${W.map((g) => `<button class="li" data-a="nk" data-v="go:guides"><span class="dot" style="background:${DC[g.subject]}"></span><span>${esc(g.name)} ${g.year}</span><span class="r">›</span></button>`).join('')}` : '');
   }
-  const topicLi = t => `<button class="li" data-a="nk" data-v="topic:${t.id}"><span class="dot" style="background:${t.color}"></span><span>${esc(t.name)}<small>${DZ[t.subject]}${t.qids ? ' · ' + t.qids.length + ' pytań z bazy' : ''}</small></span><span class="r">${prog().done[t.id] ? '✅' : '★'.repeat(t.freq || 1)}</span></button>`;
+  const topicLi = t => `<button class="li" data-a="nk" data-v="topic:${t.id}"><span class="dot" style="background:${t.color}"></span><span>${esc(t.name)}<small>${DZ[t.subject]}${t.origin === 'fiszki' ? ' · Interna/Onkologia (staż)' : ' · przewodnik LEK'}</small></span><span class="r">${prog().done[t.id] ? '✅' : '★'.repeat(t.freq || 1)}</span></button>`;
   function vTopics() {
     const T = D.tematy, cnt = {}; T.forEach(t => cnt[t.subject] = 1);
     const L = T.filter(t => st.subj < 0 || t.subject === st.subj);
@@ -136,9 +134,8 @@ const NK = (() => {
       <p>${[t.en, t.lat, t.abbr, t.icd].filter(Boolean).map(esc).join(' · ')}</p><p><span class="stars">${'★'.repeat(t.freq || 1)}${'☆'.repeat(5 - (t.freq || 1))}</span> ${esc(t.freqText || '')}</p></div>
       <div class="row" style="margin-bottom:10px"><div class="legend" style="margin:0;flex:1">${LEG.map(([c, x]) => `<span class="hl-${c}">${x}</span>`).join('')}</div><button class="g" data-a="nk" data-v="focus" aria-pressed="${!!st.focus}">${st.focus ? 'Pokaż wszystko' : 'Tylko najważniejsze'}</button></div>
       ${t.blocks.map(block).join('')}
-      ${t.qids ? `<button class="big" data-a="nk" data-v="practice:${t.id}" id="nkPractice">Sprawdź się: ${Math.min(10, t.qids.length)} pytań z bazy</button>` : ''}
       <button class="big g" style="margin-top:10px" data-a="nk" data-v="done:${t.id}">${done ? '✅ Opanowane (cofnij)' : 'Oznacz jako opanowane'}</button>
-      <p class="src">Źródło: ${t.src.map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)).join('; ')}${t.qids ? ` · powiązane pytania: ${t.qids.slice(0, 12).map(esc).join(', ')}${t.qids.length > 12 ? '…' : ''}` : ''}</p>`;
+      <p class="src">Źródło: ${t.src.map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)).join('; ')}</p>`;
   }
   function vRules() {
     const R = D.zasady, cnt = {}; R.forEach(s => cnt[s.subject] = 1);
@@ -195,7 +192,6 @@ const NK = (() => {
     return `${back('scales', 'Skale')}<h1>${esc(s.name)}</h1><p class="lead">${esc(s.use)} · ${DZ[s.subject]} ${s.lek ? `<span class="tag t-lek">LEK ${s.lekCount}</span>` : '<span class="tag t-poza">poza bazą</span>'}</p>
       ${s.note ? `<div class="nb ${s.changed ? 'key' : 'pearl'} open"><div class="in" style="padding-top:12px">${s.changed ? '<span class="tag t-zmiana">zmiana w wytycznych</span> ' : ''}${esc(s.note)}</div></div>` : ''}
       ${body}<div id="nkScore">${scoreBox(s)}</div>
-      ${s.qids && s.qids.length ? `<button class="big g" style="margin-top:10px" data-a="nk" data-v="pq:${s.id}">Pytania z bazy o tej skali (${s.lekCount})</button>` : ''}
       <p class="src">Źródło: ${s.src.url ? `<a href="${esc(s.src.url)}" target="_blank" rel="noopener">${esc(s.src.name)}</a>` : esc(s.src.name)} · zweryfikowano ${esc(s.verified)}. Kalkulator służy do nauki, nie zastępuje oceny klinicznej.</p>`;
   }
   function scoreBox(s) {
@@ -217,7 +213,7 @@ const NK = (() => {
       ${P.map(p => `<div class="card"><h3>${DI[p.subject]} ${esc(p.name)}</h3><p class="sm" style="margin:0">Weryfikujemy najnowsze wytyczne dla tego przedmiotu. Do tego czasu korzystaj z lekcji i zasad z pytań.</p></div>`).join('')}`;
   }
   function view() {
-    const need1 = {home: ['tematy', 'zasady', 'skale', 'wytyczne'], topics: ['tematy'], topic: ['tematy'], rules: ['zasady'], scales: ['skale'], scale: ['skale'], guides: ['wytyczne']}[st.v];
+    const need1 = {home: ['tematy', 'skale', 'wytyczne'], topics: ['tematy'], topic: ['tematy'], rules: ['zasady'], scales: ['skale'], scale: ['skale'], guides: ['wytyczne']}[st.v];
     if (st.v === 'home' && !D.tematy) { need(...need1); return `<div class="nk">${vHome()}</div>`; }
     if (!need(...need1)) return loading;
     return `<div class="nk${st.focus && st.v === 'topic' ? ' focus' : ''}">${({home: vHome, topics: vTopics, topic: vTopic, rules: vRules, scales: vScales, scale: vScale, guides: vGuides})[st.v]()}</div>`;
@@ -270,7 +266,7 @@ const NK = (() => {
     {tab: 'today', sel: '.stats3', h: 'Twój dzień', t: 'Seria, dni do LEK i powtórki na dziś. Codziennie zaglądaj tutaj najpierw.'},
     {tab: 'today', sel: '.ring', h: 'Cel dnia', t: 'Pierścień zapełnia się z każdym pytaniem. Cel zmienisz w Profilu.'},
     {tab: 'today', sel: '[data-a="next"]', h: 'Następna lekcja', t: 'Jeden przycisk prowadzi Cię przez całą ścieżkę pytań z bazy.'},
-    {tab: 'nauka', sel: '#nkHub', h: 'Nauka', t: 'Lekcje, zasady z pytań, skale z kalkulatorami i najnowsze wytyczne w jednym miejscu.'},
+    {tab: 'nauka', sel: '#nkHub', h: 'Nauka', t: 'Lekcje z Twoich przewodników, skale z kalkulatorami i najnowsze wytyczne w jednym miejscu.'},
     {tab: 'nauka', sel: '#nkScales', h: 'Skale i kalkulatory', t: 'Zaznaczasz kryteria, wynik i interpretacja liczą się na żywo.'},
     {tab: 'nauka', sel: '#nkGuides', h: 'Wytyczne', t: 'Zmiany w najnowszych wytycznych są oznaczone kolorem: nowe, zmiana, bez zmian.'},
     {tab: 'arena', sel: '#view .card, #view .tile', h: 'Arena', t: 'Symulacja LEK, próbny egzamin, fiszki i powtórki trudnych pytań.'},
