@@ -2,13 +2,16 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<!-- Bezpieczeństwo: przeglądarka wczyta skrypty, czcionki i połączenia tylko z naszej strony i z naszego Supabase -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline'; connect-src 'self' https://mnzmzwtyysyxrychxkzt.supabase.co wss://mnzmzwtyysyxrychxkzt.supabase.co">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6841696525">
 <title>LEK Na Blachę – nauka w przeglądarce</title>
 <meta name="description" content="Wersja przeglądarkowa aplikacji LEK Na Blachę: lekcje, pytania z bazy CEM, fiszki, symulacja LEK, statystyki. To samo konto co w aplikacji na iPhone'a.">
 <link rel="icon" href="img/favicon.png">
 <meta name="theme-color" content="#0D1B2E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* paleta jak w aplikacji iOS (ciemny granat) */
 :root{color-scheme:dark;--bg:#0D1B2E;--card:#16273F;--tx:#F2F7FD;--mut:#BCCBDE;--blue:#2B6BE0;--soft:#213856;--ok:#4ADE6B;--bad:#FF8A80;--gold:#FFD23F;--line:#243A58;--warn:#FFB84D;--link:#8DB8FF}
@@ -176,7 +179,7 @@ svg{width:1em;height:1em;flex:none}
 </div></div>
 <div class="sess" id="sess" hidden><div class="in" id="sessIn"></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase-js-2.58.0.js"></script>
 <script src="nauka-config.js"></script>
 <script src="nauka-wiedza.js?v=3"></script>
 <script>
@@ -231,7 +234,7 @@ let Q=[],T=[],LV=[],CL={},byId={},units=[];
 let S=blank(),tab='today',topic=-1,authMode='login',sess=null,calOff=0,calSel='',recov=false;
 
 function blank(){return{v:2,xp:0,p:{},done:{},days:{},bm:[],known:[],goalQ:20,exam:'2027-02-20',trial:Date.now(),examsPassed:0,bestExam:0,freezes:1,frozen:[],lastSettled:'',bestStreak:0}}
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dkey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const today=()=>dkey();
 const dayNum=()=>{const n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)+719163};
@@ -300,7 +303,7 @@ async function loadPlans(){
   const mon=n=>n===1?'miesiąc':n<5?'miesiące':'miesięcy';
   el.innerHTML=(data||[]).map(p=>{
     const per=Number(p.price_pln)/p.months,save=m1&&p.months>1?Math.round((1-per/Number(m1.price_pln))*100):0,best=p.months===6;
-    return `<div class="plan"${best?' style="border:2px solid var(--link)"':''}>${best?'<div class="tag">Najczęściej wybierany</div>':''}<div class="tag">${p.months} ${mon(p.months)}</div><b>${Number(p.price_pln).toFixed(0)} zł</b><span class="sm">${per.toFixed(2).replace('.',',')} zł / mies.${save>0?' · −'+save+'%':''}</span><button data-p="${p.id}" style="margin-top:8px"${p.stripe_price_id?'':' disabled title="Płatności na stronie jeszcze nie są uruchomione"'}>Kup PRO</button></div>`}).join('');
+    return `<div class="plan"${best?' style="border:2px solid var(--link)"':''}>${best?'<div class="tag">Najczęściej wybierany</div>':''}<div class="tag">${p.months} ${mon(p.months)}</div><b>${(n=>Number.isInteger(n)?String(n):n.toFixed(2).replace('.',','))(Number(p.price_pln))} zł</b><span class="sm">${per.toFixed(2).replace('.',',')} zł / mies.${save>0?' · −'+save+'%':''}</span><button data-p="${esc(p.id)}" style="margin-top:8px"${p.stripe_price_id?'':' disabled title="Płatności na stronie jeszcze nie są uruchomione"'}>Kup PRO</button></div>`}).join('');
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>buy(b.dataset.p));
 }
 async function buy(plan){
