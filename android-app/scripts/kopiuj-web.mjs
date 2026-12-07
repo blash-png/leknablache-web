@@ -19,7 +19,7 @@ const files = [
 for (const f of files) cpSync(join(site, f), join(www, f));
 cpSync(join(site, 'nauka'), join(www, 'nauka'), { recursive: true });
 mkdirSync(join(www, 'img'), { recursive: true });
-for (const f of ['logo.png', 'favicon.png']) cpSync(join(site, 'img', f), join(www, 'img', f));
+for (const f of ['logo.png', 'favicon.png', 'hero.png']) cpSync(join(site, 'img', f), join(www, 'img', f));
 if (existsSync(join(site, 'img', 'q'))) cpSync(join(site, 'img', 'q'), join(www, 'img', 'q'), { recursive: true });
 
 // Biblioteka Supabase lokalnie zamiast z CDN, żeby aplikacja startowała bez internetu.
