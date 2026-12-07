@@ -210,7 +210,7 @@ const NK = (() => {
         <p class="sm">Poprzednio: ${esc(g.prev)}. Zmian: ${g.items.filter(i => i.tag !== 'bez zmian').length}.</p>
         ${g.items.map(i => `<div style="margin:10px 0">${tg(i.tag)}<span style="color:var(--tx)">${fmt(i.t)}</span></div>`).join('')}
         <p class="src"><a href="${esc(g.url)}" target="_blank" rel="noopener">Źródło</a> · ${esc(g.status)} ${esc(g.verified)}</p></div></div>`).join('')}
-      ${P.map(p => `<div class="card"><h3>${DI[p.subject]} ${esc(p.name)}</h3><p class="sm" style="margin:0">Weryfikujemy najnowsze wytyczne dla tego przedmiotu. Do tego czasu korzystaj z lekcji i zasad z pytań.</p></div>`).join('')}`;
+      ${P.map(p => `<div class="card"><h3>${DI[p.subject]} ${esc(p.name)}</h3><p class="sm" style="margin:0">Weryfikujemy najnowsze wytyczne dla tego przedmiotu. Do tego czasu korzystaj z lekcji tematycznych.</p></div>`).join('')}`;
   }
   function view() {
     const need1 = {home: ['tematy', 'skale', 'wytyczne'], topics: ['tematy'], topic: ['tematy'], rules: ['zasady'], scales: ['skale'], scale: ['skale'], guides: ['wytyczne']}[st.v];
