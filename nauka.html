@@ -162,7 +162,8 @@ svg{width:1em;height:1em;flex:none}
 .qnav{display:flex;gap:8px;margin:-2px 0 12px}.qnav button{padding:9px 14px;border-radius:12px;font-size:16px}.qnav .qnum{flex:1;font-size:14px;color:var(--tx)}
 .qpan{background:var(--card);border-radius:18px;padding:12px;margin-bottom:14px}.qf{margin:0 0 10px}.qf button{font-size:13px;padding:8px 4px}.qpan select{margin-bottom:10px}
 .qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;max-height:40vh;overflow:auto;padding:2px}.qg button{position:relative;padding:9px 0;border-radius:10px;background:var(--bg);color:var(--mut);font-size:13px;font-weight:700}
-.qg .ok{background:rgba(48,209,88,.22);color:#8EF0A8}.qg .bad{background:rgba(255,92,92,.22);color:#FFB0B0}.qg .seen{background:var(--soft);color:var(--tx)}.qg .rev{background:rgba(79,176,234,.22);color:#BFE3FA}.qlg .d.rev{background:#4FB0EA}button.reveal{display:block;width:100%;margin-top:8px;padding:13px;border-radius:16px;font-size:15px}.qg .cur{box-shadow:0 0 0 2px #4FB0EA}.qg i{position:absolute;top:-2px;right:2px;font-style:normal;font-size:10px;color:#FFD23F}
+.qg .ok{background:rgba(48,209,88,.22);color:#8EF0A8}.qg .bad{background:rgba(255,92,92,.22);color:#FFB0B0}.qg .seen{background:var(--soft);color:var(--tx)}.tgl{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);color:var(--tx);text-align:left;padding:12px 14px;border-radius:16px;margin:0 0 14px}.tgl span{flex:1}.tgl b{display:block;font-size:15px}.tgl small{display:block;color:var(--mut);font-weight:500;font-size:12.5px}.tgl i{width:46px;height:28px;border-radius:99px;background:#3A4C66;position:relative;flex:none;transition:background .15s}.tgl i::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}.tgl.on i{background:#30D158}.tgl.on i::after{transform:translateX(18px)}
+.qg .rev{background:rgba(79,176,234,.22);color:#BFE3FA}.qlg .d.rev{background:#4FB0EA}button.reveal{display:block;width:100%;margin-top:8px;padding:13px;border-radius:16px;font-size:15px}.qg .cur{box-shadow:0 0 0 2px #4FB0EA}.qg i{position:absolute;top:-2px;right:2px;font-style:normal;font-size:10px;color:#FFD23F}
 .qlg{margin:10px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.qlg .d{width:10px;height:10px;border-radius:3px;display:inline-block;background:var(--bg);margin-left:6px}.qlg .d.ok{background:#30D158}.qlg .d.bad{background:#FF5C5C}.qlg .d.seen{background:var(--soft)}
 </style>
 </head>
@@ -540,10 +541,11 @@ function cur(){return byId[sess.queue[sess.i]]}
 function renderQ(){
   const s=sess,q=cur(),ex=s.kind==='exam',n=s.queue.length;
   if(!q){finish();return}
+  if(!ex&&S.showAns&&!s.checked&&s.answers[q.id]==null){s.rev=s.rev||{};s.rev[q.id]=1;s.sel=q.a;s.answers[q.id]=q.a;s.checked=true}
   const clue=CL[q.id],ck=s.checked;
   const bm=S.bm.includes(q.id);
   let h=`<div class="top2"><button class="x" data-a="quit">✕</button><div style="flex:1"><div class="bar"><i style="width:${s.kind==='dzial'?dzSeen(s.dz)/units[s.dz].total*100:Math.min(100,s.i/n*100)}%"></i></div></div>${s.kind==='dzial'?`<span class="sm" style="white-space:nowrap">${dzSeen(s.dz)}/${units[s.dz].total}</span>`:''}${ex?`<b id="timer" class="sm">${fmt(s.deadline-Date.now())}</b>`:''}<button class="star ${bm?'on':''}" data-a="bm" aria-label="Zapisz pytanie">${bm?'★':'☆'}</button></div>
-  ${!ex?`<div class="qnav"><button class="g" data-a="qprev" ${s.i?'':'disabled'} aria-label="Poprzednie pytanie">‹</button><button class="g qnum" data-a="qgrid" aria-expanded="${!!s.grid}">${s.i+1} / ${n}${s.flt!=='all'||s.cat?' · filtr':''} ▾</button><button class="g" data-a="qnext" ${s.i<n-1?'':'disabled'} aria-label="Następne pytanie">›</button></div>${s.grid?qPanel():''}`:''}<div class="tag">${esc(origin(q))} · ${esc(label(q))}${s.kind==='lesson'||s.kind==='dzial'?' · '+esc(s.title):''}</div>`;
+  ${!ex?`<div class="qnav"><button class="g" data-a="qprev" ${s.i?'':'disabled'} aria-label="Poprzednie pytanie">‹</button><button class="g qnum" data-a="qgrid" aria-expanded="${!!s.grid}">${s.i+1} / ${n}${s.flt!=='all'||s.cat?' · filtr':''} ▾</button><button class="g" data-a="qnext" ${s.i<n-1?'':'disabled'} aria-label="Następne pytanie">›</button></div>${s.grid?qPanel():''}<button class="tgl${S.showAns?' on':''}" data-a="showans" role="switch" aria-checked="${!!S.showAns}"><span><b>Pokazuj prawidłowe odpowiedzi</b><small>Tryb przeglądania, nie liczy się do statystyk ani XP</small></span><i></i></button>`:''}<div class="tag">${esc(origin(q))} · ${esc(label(q))}${s.kind==='lesson'||s.kind==='dzial'?' · '+esc(s.title):''}</div>`;
   if(q.img)h+=`<img class="qimg" src="img/q/img_${esc(q.img)}" alt="Obraz do pytania">`;
   h+=`<div class="qt">${esc(q.q)}</div>`;
   if(negation(q)&&!ck)h+=`<div class="box warn"><b class="l">UWAGA</b>W tym pytaniu szukasz odpowiedzi błędnej lub wyjątku.</div>`;
@@ -561,7 +563,7 @@ function renderQ(){
     if(q.f||(clue&&clue.v===false))h+=`<p class="sm">Treść do weryfikacji merytorycznej. Przed egzaminem sprawdź kluczowe informacje w aktualnych wytycznych.</p>`;
   }
   if(ex){h+=`<div class="row" style="margin-top:8px"><button class="g" data-a="prev" ${s.i?'':'disabled'}>‹ Wstecz</button><span class="sp"></span><span class="sm">${s.i+1}/${n}</span><span class="sp"></span>${s.i<n-1?`<button data-a="exnext" ${s.sel<0&&s.answers[q.id]==null?'':''}>Dalej ›</button>`:`<button data-a="finish">Zakończ</button>`}</div>`}
-  else h+=ck?`<button class="big" data-a="nx" style="margin-top:6px">${s.i<n-1?'Dalej':'Zakończ'}</button>`:`<div class="row" style="margin-top:6px"><button class="big" style="flex:1" data-a="check" ${s.sel<0?'disabled':''}>Sprawdź</button></div><button class="g reveal" data-a="reveal">Pokaż prawidłową odpowiedź</button><p class="sm" style="text-align:center;margin:6px 0 0">Bez liczenia do statystyk i XP</p>`;
+  else h+=ck?`<button class="big" data-a="nx" style="margin-top:6px">${s.i<n-1?'Dalej':'Zakończ'}</button>`:`<div class="row" style="margin-top:6px"><button class="big" style="flex:1" data-a="check" ${s.sel<0?'disabled':''}>Sprawdź</button></div>`;
   if(ex&&s.answers[q.id]!=null&&s.sel<0)s.sel=s.answers[q.id];
   $('sessIn').innerHTML=h;$('sess').hidden=false;document.body.style.overflow='hidden';
   $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>sact(b.dataset.a,b.dataset.v));
@@ -578,6 +580,7 @@ function sact(a,v){
     case 'pick':{if(s.kind==='exam'){s.sel=+v;s.answers[q.id]=+v;renderQ()}else if(!s.checked){s.sel=+v;renderQ()}}break;
     case 'check':check();break;
     case 'nx':if(s.i<s.queue.length-1&&s.answers[s.queue[s.i+1]]!=null&&s.kind!=='exam'){qGo(s.i+1)}else nextQ();break;
+    case 'showans':S.showAns=!S.showAns;save();renderQ();break;
     case 'reveal':if(!s.checked){s.rev=s.rev||{};s.rev[q.id]=1;s.sel=q.a;s.answers[q.id]=q.a;s.checked=true;renderQ()}break;
     case 'qprev':qGo(s.i-1);break;
     case 'qnext':qGo(s.i+1);break;
