@@ -158,6 +158,7 @@ svg{width:1em;height:1em;flex:none}
   .tour-b{left:calc(50% + 124px)}
 }
 @media(max-width:899px){.dash aside{margin-top:12px}nav.top{display:none}.w{padding-top:max(14px,env(safe-area-inset-top))}}
+.dzs{display:flex;gap:14px;align-items:center;width:100%;background:none;color:var(--tx);text-align:left;padding:12px 0;border-radius:0;border-bottom:1px solid var(--line)}.dzs:last-child{border-bottom:0}.dzs .uic{width:42px;height:42px;border-radius:12px;font-size:21px}.dzs .dzt{flex:1;min-width:0}.dzs .dzt b{display:block;font-size:15.5px}.dzs .dzt small{display:block;color:var(--mut);font-weight:500;font-size:12.5px;margin:2px 0 6px}.dzs .pc{font-size:20px;font-weight:800;flex:none;min-width:52px;text-align:right}.tile.wk{flex-direction:row;align-items:center;min-height:0;background:var(--soft);margin-bottom:8px;padding:12px 14px}.tile.wk .n{position:static;margin-left:auto}.tile.wk .tt b{font-size:16px}
 </style>
 </head>
 <body>
@@ -397,9 +398,11 @@ function vStats(){
   return `<h1 class="lt">Statystyki</h1>
   <div class="card"><div class="tag">Poziom ${l}</div><div class="row"><h2 style="margin:0;font-size:22px">${r.t}</h2><span class="sp"></span><b>⭐ ${S.xp} XP</b></div><div class="bar" style="margin:10px 0"><i style="width:${nx?Math.min(100,(S.xp-r.xp)/(nx.xp-r.xp)*100):100}%"></i></div><p class="sm" style="margin:0">${nx?`Do kolejnego poziomu: ${nx.xp-S.xp} XP`:'Najwyższy poziom'}</p></div>
   <div class="card"><h2 class="cem">${IC.seal}Baza CEM</h2><div class="stats3" style="margin:0 0 12px"><div class="stat"><b>${est()}%</b><span>szac. wynik*</span></div><div class="stat"><b>${seen()}/${Q.length}</b><span>poznanych</span></div><div class="stat"><b>${tot[0]?Math.round(tot[1]/tot[0]*100):0}%</b><span>skuteczność</span></div></div>
-  ${DZ.map((n,i)=>{const ids=pool(i),s=ids.filter(q=>S.p[q.id]).length,m=ids.filter(q=>(S.p[q.id]||{}).box>=3).length;return `<div class="pr"><b>${n}</b><span>poznane ${s}/${ids.length} · opanowane ${m}</span></div><div class="bar"><i style="width:${s/ids.length*100}%;background:${DC[i]}"></i></div>`}).join('')}
   ${dd>0&&left>0?`<p class="sm" style="margin-top:12px">Żeby poznać całą bazę przed egzaminem: ok. ${need} nowych pytań dziennie.</p>`:''}
   <p class="sm" style="margin:6px 0 0">* Orientacyjna ocena na podstawie Twoich odpowiedzi, nie gwarancja wyniku.</p></div>
+  ${(()=>{const L=DZ.map((n,i)=>Object.assign({i,nm:n},dzStat(i))),weak=L.filter(x=>x.n>=10).sort((a,b)=>a.acc-b.acc).slice(0,3),col=a=>a>=70?'var(--ok)':a>=56?'#F5A300':'var(--bad)';
+    return (weak.length?`<div class="card"><h2>Najsłabsze działy</h2><p class="sm">Działy z najniższą skutecznością (min. 10 odpowiedzi). Dotknij, żeby rozwiązywać cały dział.</p>${weak.map(x=>`<button class="tile wk" data-a="dzial" data-v="${x.i}"><span class="ic" style="background:${DC[x.i]}">${SG[x.i]}</span><span class="tt"><b>${x.nm}</b><small>${x.n} odpowiedzi</small></span><span class="n" style="color:${col(x.acc)}">${x.acc}%</span></button>`).join('')}</div>`:'')+
+    `<div class="card"><h2>Statystyki działów</h2><p class="sm">Skuteczność to odsetek poprawnych odpowiedzi w dziale. Próg zdania LEK to 56%.</p>${L.map(x=>`<button class="dzs" data-a="dzial" data-v="${x.i}"><span class="uic" style="background:${DC[x.i]}">${SG[x.i]}</span><span class="dzt"><b>${x.nm}</b><small>${x.n?x.n+' odp. · ':''}poznane ${x.seen}/${x.tot} · opanowane ${x.m}</small><span class="bar"><i style="width:${x.n?x.acc:0}%;background:${col(x.acc)}"></i></span></span><b class="pc" style="color:${x.n?col(x.acc):'var(--mut)'}">${x.n?x.acc+'%':'–'}</b></button>`).join('')}</div>`})()}
   <div class="card"><h2>Pytania dodatkowe</h2><p class="sm" style="margin:0">Odpowiedzi: ${te[0]} · poprawne: ${te[1]}</p></div>
   <div class="card"><h2>Egzaminy próbne</h2><p class="sm" style="margin:0">Zaliczone (≥56%): ${S.examsPassed} · rekord: ${S.bestExam?S.bestExam+'%':'brak'}</p></div>`;
 }
@@ -521,6 +524,7 @@ function startQuick(){
   startList('Szybkie 5',ids);
 }
 function dzIds(d){const all=units[d].lessons.flatMap(l=>l.ids).filter(i=>byId[i]);return all.filter(i=>!S.p[i]).concat(all.filter(i=>S.p[i]))}
+function dzStat(d){const ids=pool(d);let n=0,ok=0,seen=0,m=0;ids.forEach(q=>{const p=S.p[q.id];if(p&&p.n>0){seen++;n+=p.n;ok+=p.ok;if(p.box>=3)m++}});return {tot:ids.length,seen,m,n,ok,acc:n?Math.round(ok/n*100):0}}
 function dzSeen(d){return pool(d).filter(q=>S.p[q.id]).length}
 function startDzial(d){d=+d;if(!(d>=0))d=S.lastDz!=null?S.lastDz:units.findIndex(u=>dzSeen(u.id)<u.total);if(d<0)d=0;if(limitReached()){limitView();return}S.lastDz=d;save();sess=mkSess('dzial',DZ[d],dzIds(d),{dz:d});renderQ()}
 function startLesson(l){if(!l)return;if(limitReached()){limitView();return}sess=mkSess('lesson',l.title+(l.part?' '+l.part:''),l.ids,{lesson:l});renderQ()}
