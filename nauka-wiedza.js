@@ -147,6 +147,7 @@ const NK = (() => {
       <p>${[t.en, t.lat, t.abbr, t.icd].filter(Boolean).map(esc).join(' · ')}</p><p><span class="stars">${'★'.repeat(t.freq || 1)}${'☆'.repeat(5 - (t.freq || 1))}</span> ${esc(t.freqText || '')}</p></div>
       <div class="row" style="margin-bottom:10px"><div class="legend" style="margin:0;flex:1">${LEG.map(([c, x]) => `<span class="hl-${c}">${x}</span>`).join('')}</div><button class="g" data-a="nk" data-v="focus" aria-pressed="${!!st.focus}">${st.focus ? 'Pokaż wszystko' : 'Tylko najważniejsze'}</button></div>
       ${t.blocks.map(block).join('')}
+      ${(t.qids || []).length ? `<button class="big" style="margin-top:10px" data-a="nk" data-v="practice:${t.id}">Rozwiąż pytania z tego tematu (${t.qids.length})</button>` : ''}
       <button class="big g" style="margin-top:10px" data-a="nk" data-v="done:${t.id}">${done ? '✅ Opanowane (cofnij)' : 'Oznacz jako opanowane'}</button>
       <p class="src">Źródło: ${t.src.map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)).join('; ')}</p>`;
   }
@@ -205,6 +206,7 @@ const NK = (() => {
     return `${back('scales', 'Skale')}<h1 class="ct">${esc(s.name)}</h1><p class="lead">${esc(s.use)} · ${DZ[s.subject]} ${s.lek ? `<span class="tag t-lek">LEK ${s.lekCount}</span>` : '<span class="tag t-poza">poza bazą</span>'}</p>
       ${s.note ? `<div class="nb ${s.changed ? 'key' : 'pearl'} open"><div class="in" style="padding-top:12px">${s.changed ? '<span class="tag t-zmiana">zmiana w wytycznych</span> ' : ''}${esc(s.note)}</div></div>` : ''}
       ${body}<div id="nkScore">${scoreBox(s)}</div>
+      ${(s.qids || []).length ? `<button class="big" style="margin-top:12px" data-a="nk" data-v="pq:${s.id}">Rozwiąż pytania o tej skali (${s.qids.length})</button>` : ''}
       <p class="src">Źródło: ${s.src.url ? `<a href="${esc(s.src.url)}" target="_blank" rel="noopener">${esc(s.src.name)}</a>` : esc(s.src.name)} · zweryfikowano ${esc(s.verified)}. Kalkulator służy do nauki, nie zastępuje oceny klinicznej.</p>`;
   }
   function scoreBox(s) {
@@ -222,6 +224,7 @@ const NK = (() => {
       ${L.map((g, gi) => `<div class="nb${gi < 2 ? ' open' : ''}" data-id="g${gi}"><button data-a="nk" data-v="tog:g${gi}">${DI[g.subject]} ${esc(g.name)} <span class="pill">${g.year}</span></button><div class="in">
         <p class="sm">Poprzednio: ${esc(g.prev)}. Zmian: ${g.items.filter(i => i.tag !== 'bez zmian').length}.</p>
         ${g.items.map(i => `<div style="margin:10px 0">${tg(i.tag)}<span style="color:var(--tx)">${fmt(i.t)}</span></div>`).join('')}
+        ${(g.qids || []).length ? `<button class="big" style="margin:6px 0 4px" data-a="nk" data-v="gq:${W.guidelines.indexOf(g)}">Rozwiąż pytania z tych wytycznych (${g.qids.length})</button>` : ''}
         <p class="src"><a href="${esc(g.url)}" target="_blank" rel="noopener">Źródło</a> · ${esc(g.status)} ${esc(g.verified)}</p></div></div>`).join('')}
       ${P.map(p => `<div class="card"><h3>${DI[p.subject]} ${esc(p.name)}</h3><p class="sm" style="margin:0">Weryfikujemy najnowsze wytyczne dla tego przedmiotu. Do tego czasu korzystaj z lekcji tematycznych.</p></div>`).join('')}`;
   }
@@ -261,8 +264,9 @@ const NK = (() => {
       case 'set': calc[a] = +b; el.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === el)); upd(); break;
       case 'reset': calc = {}; rerender(true); break;
       case 'done': { const p = prog(), id = v.slice(5); if (p.done[id]) delete p.done[id]; else p.done[id] = today(); save(); rerender(true); break; }
-      case 'practice': { const t = D.tematy.find(x => x.id === v.slice(9)); startList(t.name, shuffle(t.qids.filter(i => byId[i])).slice(0, 10)); break; }
-      case 'pq': { const s = D.skale.find(x => x.id === a); startList(s.name, s.qids.filter(i => byId[i]).slice(0, 10)); break; }
+      case 'practice': { const t = D.tematy.find(x => x.id === v.slice(9)); startList(t.name, (ids => { const L = ids.filter(i => byId[i]); return L.filter(i => !S.p[i]).concat(L.filter(i => S.p[i])); })(t.qids)); break; }
+      case 'pq': { const s = D.skale.find(x => x.id === a); startList(s.name, (ids => { const L = ids.filter(i => byId[i]); return L.filter(i => !S.p[i]).concat(L.filter(i => S.p[i])); })(s.qids)); break; }
+      case 'gq': { const g = D.wytyczne.guidelines[+a]; startList(g.name + ' ' + g.year, (ids => { const L = ids.filter(i => byId[i]); return L.filter(i => !S.p[i]).concat(L.filter(i => S.p[i])); })(g.qids)); break; }
       case 'solve': if (byId[a]) startList('Pytanie ' + a, [a]); break;
       case 'daily': {
         const all = D.tematy.flatMap(t => t.blocks.filter(b => b.kind === 'pearl' || b.kind === 'cards').flatMap(b => b.cards ? b.cards.map(c => [c.f, c.b, t]) : b.items.map(x => ['Perełka: ' + t.name, x, t])));
