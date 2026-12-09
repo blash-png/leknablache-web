@@ -143,7 +143,7 @@ svg{width:1em;height:1em;flex:none}
 .zm{position:relative;background:#1F3A66;color:#3C7BF0;font-weight:800;border-radius:99px;padding:8px 18px}
 .q5{gap:14px}.pillb{border-radius:99px;padding:16px 30px;font-size:18px;font-weight:800}
 /* Ścieżka */
-.unit{border-radius:26px}.unit>button{padding:16px 18px;gap:16px}.uic{width:54px;height:54px;border-radius:15px;font-size:28px;color:#fff}.unit h3{font-size:18px;font-weight:800}.unit .cv{font-size:20px;color:#C8D3E2;display:grid}
+.unit{border-radius:26px}.unit>button{padding:16px 18px;gap:16px}.uic{width:54px;height:54px;border-radius:15px;font-size:28px;color:#fff}.unit h3{font-size:18px;font-weight:800}.unit .go{font-weight:800;font-size:15px;flex:none}.unit .cv{font-size:20px;color:#C8D3E2;display:grid}
 .cem{display:flex;gap:8px;align-items:center;color:#5B93F0}.cem svg{font-size:22px}
 /* komputer: boczny pasek jak na iPadzie + układ poziomy */
 @media(min-width:900px){
@@ -368,15 +368,15 @@ function vToday(){
   <div class="card lvl"><div class="row"><h2 style="margin:0">Poziom ${l} <span>${r.t}</span></h2><span class="sp"></span><b class="xp">${S.xp} XP</b></div><div class="bar" style="margin:12px 0"><i style="width:${nx?Math.min(100,(S.xp-r.xp)/(nx.xp-r.xp)*100):100}%"></i></div><div class="row"><span class="sm" style="color:var(--mut)">${nx?`Do poziomu ${l+1} brakuje ${nx.xp-S.xp} XP (próg ${nx.xp} XP)`:'Najwyższy poziom'}</span><span class="sp"></span><a href="#" data-a="levels" class="lk">Wszystkie poziomy ${IC.chev}</a></div></div>
   ${accessCard()}
   ${topicSel()}
-  <button class="big" data-a="next" ${nl?'':'disabled'}>${nl?'Zaczynamy':'Wszystkie lekcje zaliczone'}</button>
+  <button class="big" data-a="next">Zaczynamy</button>
   <div class="grid2" style="margin-top:10px"><button class="sky" data-a="tab" data-v="learn">Kontynuuj naukę</button><button class="g" data-a="quick">Szybkie 5</button></div>
   <div class="grid2 rowt">${tile(IC.cards,'#4FB0EA','Fiszki','',null,'cards')}${tile(IC.list,'#2FC4B8','Same odpowiedzi','',null,'answers')}</div>`;
   return `<div class="dash"><div>${main}</div><aside>${calCard()}</aside></div>`;
 }
 function vLearn(){
-  return `<h1 class="lt">Ścieżka</h1><div class="units">`+units.map(u=>{
-    const done=u.lessons.filter(l=>S.done[l.id]!=null).length,sn=pool(u.id).filter(q=>S.p[q.id]).length,first=u.lessons.find(l=>S.done[l.id]==null),open=window.__open===u.id||(window.__open==null&&nextLesson(-1)&&nextLesson(-1).dz===u.id);
-    return `<div class="card unit${open?' open':''}"><button data-a="open" data-v="${u.id}" aria-expanded="${open}"><span class="uic" style="background:${DC[u.id]}">${SG[u.id]}</span><div style="flex:1;min-width:0"><h3>${DZ[u.id]}</h3><div class="sm" style="color:var(--mut)">${sn} / ${u.total} pytań poznanych · ${done}/${u.lessons.length} lekcji</div><div class="bar" style="margin-top:8px"><i style="width:${sn/u.total*100}%;background:${DC[u.id]}"></i></div></div><span class="cv">${open?IC.chevd:IC.chev}</span></button>${open?`<div class="ls">${u.lessons.map((l,i)=>{const st=S.done[l.id],on=st!=null||(first&&first.id===l.id);return `<button class="les" data-a="lesson" data-v="${l.id}"><span class="c ${on?'d':''}" style="${on?'background:'+DC[u.id]:''}">${st!=null?'✓':i+1}</span><span>${esc(l.title)}${l.part?' · '+l.part:''}<small>${l.ids.length} pytań${st!=null?' · '+'★'.repeat(st)+'☆'.repeat(3-st):''}</small></span></button>`}).join('')}</div>`:''}</div>`}).join('')+`</div>`;
+  return `<h1 class="lt">Ścieżka</h1><p class="sm" style="margin:-12px 0 18px">Dotknij działu, żeby rozwiązywać go w całości, bez podziału na lekcje. Najpierw idą pytania, których jeszcze nie znasz. Możesz przerwać w każdej chwili i wrócić w tym samym miejscu.</p><div class="units">`+units.map(u=>{
+    const sn=dzSeen(u.id),all=sn>=u.total;
+    return `<div class="card unit"><button data-a="dzial" data-v="${u.id}"><span class="uic" style="background:${DC[u.id]}">${SG[u.id]}</span><div style="flex:1;min-width:0"><h3>${DZ[u.id]}</h3><div class="sm" style="color:var(--mut)">${sn} / ${u.total} pytań poznanych</div><div class="bar" style="margin-top:8px"><i style="width:${sn/u.total*100}%;background:${DC[u.id]}"></i></div></div><span class="go" style="color:${DC[u.id]}">${sn===0?'Start':all?'Powtórz':'Kontynuuj'}</span></button></div>`}).join('')+`</div>`;
 }
 function tile(ic,col,t,sub,n,a,dis){return `<button class="tile" data-a="${a}" ${dis?'disabled':''}><span class="ic" style="background:${col}">${ic}</span>${n!=null?`<span class="n">${n}</span>`:''}<span class="tt"><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`}
 function vArena(){
@@ -471,7 +471,8 @@ function act(a,v,el){
     case 'redeem':{const c=(($('promo')||{}).value||'').trim();if(!c){msg('Wpisz kod.');break}const ER={invalid:'Nieprawidłowy lub nieaktywny kod.',expired:'Ten kod wygasł.',used_up:'Ten kod został już wykorzystany maksymalną liczbę razy.',already:'Ten kod został już użyty na Twoim koncie.',rate_limit:'Za dużo prób. Spróbuj za godzinę.',auth:'Zaloguj się, aby wpisać kod.'};const bt=$('redeemBtn');if(bt){if(bt.disabled)break;bt.disabled=true}sb.rpc('redeem_promo',{p_code:c}).then(async({data,error})=>{if(bt)bt.disabled=false;if(error||!data){msg('Nie udało się sprawdzić kodu. Spróbuj ponownie.');return}if(data.ok){await loadAccess();const u=data.until?new Date(data.until).toLocaleDateString('pl-PL'):'';msg((data.already?'Ten kod jest już aktywny na Twoim koncie':'Kod przyjęty: dodano '+data.days+' dni PRO')+(u?'. PRO do '+u+'.':'.'))}else msg(ER[data.error]||'Nieprawidłowy kod.');render()});break}
     case 'setpw':{const np=($('npw')||{}).value||'';if(np.length<8){msg('Hasło musi mieć co najmniej 8 znaków.');break}sb.auth.updateUser({password:np}).then(({error})=>{if(error){msg('Nie udało się zmienić hasła. Poproś o nowy link.');return}recov=false;msg('Hasło zmienione. Jesteś zalogowany.');render()});break}
     case 'levels':levelsModal();break;
-    case 'next':{const l=nextLesson(topic);l&&startLesson(l)}break;
+    case 'next':startDzial(topic);break;
+    case 'dzial':startDzial(v);break;
     case 'quick':startQuick();break;
     case 'due':startList('Powtórki',dueIds().slice(0,20));break;
     case 'open':window.__open=window.__open===+v?-1:+v;render();break;
@@ -519,6 +520,9 @@ function startQuick(){
   if(ids.length<5)ids=ids.concat(shuffle(pool(topic).filter(q=>!ids.includes(q.id))).slice(0,5-ids.length).map(q=>q.id));
   startList('Szybkie 5',ids);
 }
+function dzIds(d){const all=units[d].lessons.flatMap(l=>l.ids).filter(i=>byId[i]);return all.filter(i=>!S.p[i]).concat(all.filter(i=>S.p[i]))}
+function dzSeen(d){return pool(d).filter(q=>S.p[q.id]).length}
+function startDzial(d){d=+d;if(!(d>=0))d=S.lastDz!=null?S.lastDz:units.findIndex(u=>dzSeen(u.id)<u.total);if(d<0)d=0;if(limitReached()){limitView();return}S.lastDz=d;save();sess=mkSess('dzial',DZ[d],dzIds(d),{dz:d});renderQ()}
 function startLesson(l){if(!l)return;if(limitReached()){limitView();return}sess=mkSess('lesson',l.title+(l.part?' '+l.part:''),l.ids,{lesson:l});renderQ()}
 function startExam(title,ids,secs){if(!ids.length)return;sess=mkSess('exam',title,ids,{secs,deadline:Date.now()+secs*1000});sess.order=ids.slice();renderQ();clearInterval(window.__tm);window.__tm=setInterval(()=>{if(!sess||sess.kind!=='exam')return clearInterval(window.__tm);const t=$('timer');if(t)t.textContent=fmt(sess.deadline-Date.now());if(Date.now()>=sess.deadline){finish()}},1000)}
 const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
@@ -529,8 +533,8 @@ function renderQ(){
   if(!q){finish();return}
   const clue=CL[q.id],ck=s.checked;
   const bm=S.bm.includes(q.id);
-  let h=`<div class="top2"><button class="x" data-a="quit">✕</button><div style="flex:1"><div class="bar"><i style="width:${Math.min(100,s.i/n*100)}%"></i></div></div>${ex?`<b id="timer" class="sm">${fmt(s.deadline-Date.now())}</b>`:''}<button class="star ${bm?'on':''}" data-a="bm" aria-label="Zapisz pytanie">${bm?'★':'☆'}</button></div>
-  <div class="tag">${esc(origin(q))} · ${esc(label(q))}${s.kind==='lesson'?' · '+esc(s.title):''}</div>`;
+  let h=`<div class="top2"><button class="x" data-a="quit">✕</button><div style="flex:1"><div class="bar"><i style="width:${s.kind==='dzial'?dzSeen(s.dz)/units[s.dz].total*100:Math.min(100,s.i/n*100)}%"></i></div></div>${s.kind==='dzial'?`<span class="sm" style="white-space:nowrap">${dzSeen(s.dz)}/${units[s.dz].total}</span>`:''}${ex?`<b id="timer" class="sm">${fmt(s.deadline-Date.now())}</b>`:''}<button class="star ${bm?'on':''}" data-a="bm" aria-label="Zapisz pytanie">${bm?'★':'☆'}</button></div>
+  <div class="tag">${esc(origin(q))} · ${esc(label(q))}${s.kind==='lesson'||s.kind==='dzial'?' · '+esc(s.title):''}</div>`;
   if(q.img)h+=`<img class="qimg" src="img/q/img_${esc(q.img)}" alt="Obraz do pytania">`;
   h+=`<div class="qt">${esc(q.q)}</div>`;
   if(negation(q)&&!ck)h+=`<div class="box warn"><b class="l">UWAGA</b>W tym pytaniu szukasz odpowiedzi błędnej lub wyjątku.</div>`;
@@ -640,11 +644,12 @@ function finish(limited){
     $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v));fxFinish(pc>=56);return;
   }
   const n=s.total,errs=s.err;let stars=errs===0?3:errs<=2?2:1,bonus=0;
-  if(s.kind==='lesson'&&!limited){bonus=15+(stars===3?15:0);S.done[s.lesson.id]=Math.max(S.done[s.lesson.id]||0,stars);day().lessons++}
+  if(s.kind==='dzial'&&!limited){bonus=20;day().lessons++}
+  else if(s.kind==='lesson'&&!limited){bonus=15+(stars===3?15:0);S.done[s.lesson.id]=Math.max(S.done[s.lesson.id]||0,stars);day().lessons++}
   else bonus=limited?5:(s.kind==='drill'?5:5);
   addXP(bonus);s.xp+=bonus;save();sync();
   const d=day();
-  $('sessIn').innerHTML=`<div class="res"><img src="img/hero.png" width="120" height="120" alt=""><h1 style="margin-top:8px">${limited?'Limit na dziś wykorzystany':s.kind==='lesson'?'Lekcja zaliczona!':'Gotowe!'}</h1>${s.kind==='lesson'&&!limited?`<div style="font-size:40px;color:#E8A300">${'★'.repeat(stars)}<span style="color:var(--mut)">${'☆'.repeat(3-stars)}</span></div>`:''}</div>
+  $('sessIn').innerHTML=`<div class="res"><img src="img/hero.png" width="120" height="120" alt=""><h1 style="margin-top:8px">${limited?'Limit na dziś wykorzystany':s.kind==='dzial'?'Dział ukończony!':s.kind==='lesson'?'Lekcja zaliczona!':'Gotowe!'}</h1>${s.kind==='lesson'&&!limited?`<div style="font-size:40px;color:#E8A300">${'★'.repeat(stars)}<span style="color:var(--mut)">${'☆'.repeat(3-stars)}</span></div>`:''}</div>
   <div class="stats3"><div class="stat"><b>+${s.xp}</b><span>XP</span></div><div class="stat"><b>${Math.round((n-errs)/Math.max(1,n)*100)}%</b><span>bez błędu</span></div><div class="stat"><b>${Math.max(1,Math.round((Date.now()-s.start)/60000))} min</b><span>czas</span></div></div>
   <div class="card"><h2>${d.hit?'Cel dnia zaliczony ✅':'Cel dnia: '+d.uniq.length+' / '+S.goalQ}</h2><div class="bar"><i style="width:${Math.min(100,d.uniq.length/S.goalQ*100)}%"></i></div><p class="sm" style="margin:8px 0 0">Seria: ${streak()} dni 🔥</p></div>
   <button class="big" data-a="close">Gotowe</button>`;
