@@ -722,6 +722,7 @@ function renderAns(){
   if(qp.get('nauka'))tab='nauka';
   if(qp.get('code')){tab='profile';setTimeout(()=>act('codefocus'),400)}
   render();
+  if(qp.get('q')){const ids=qp.get('q').split(',').filter(i=>byId[i]);if(ids.length)startList(ids.length>1?'Wybrane pytania':'Pytanie',ids)}
   setTimeout(()=>{if(!sess)NK.tourStart(false)},600);
 })();
 window.addEventListener('beforeunload',()=>{save()});
