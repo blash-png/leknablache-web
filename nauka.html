@@ -159,6 +159,11 @@ svg{width:1em;height:1em;flex:none}
 }
 @media(max-width:899px){.dash aside{margin-top:12px}nav.top{display:none}.w{padding-top:max(14px,env(safe-area-inset-top))}}
 .dzs{display:flex;gap:14px;align-items:center;width:100%;background:none;color:var(--tx);text-align:left;padding:12px 0;border-radius:0;border-bottom:1px solid var(--line)}.dzs:last-child{border-bottom:0}.dzs .uic{width:42px;height:42px;border-radius:12px;font-size:21px}.dzs .dzt{flex:1;min-width:0}.dzs .dzt b{display:block;font-size:15.5px}.dzs .dzt small{display:block;color:var(--mut);font-weight:500;font-size:12.5px;margin:2px 0 6px}.dzs .pc{font-size:20px;font-weight:800;flex:none;min-width:52px;text-align:right}.tile.wk{flex-direction:row;align-items:center;min-height:0;background:var(--soft);margin-bottom:8px;padding:12px 14px}.tile.wk .n{position:static;margin-left:auto}.tile.wk .tt b{font-size:16px}
+.qnav{display:flex;gap:8px;margin:-2px 0 12px}.qnav button{padding:9px 14px;border-radius:12px;font-size:16px}.qnav .qnum{flex:1;font-size:14px;color:var(--tx)}
+.qpan{background:var(--card);border-radius:18px;padding:12px;margin-bottom:14px}.qf{margin:0 0 10px}.qf button{font-size:13px;padding:8px 4px}.qpan select{margin-bottom:10px}
+.qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;max-height:40vh;overflow:auto;padding:2px}.qg button{position:relative;padding:9px 0;border-radius:10px;background:var(--bg);color:var(--mut);font-size:13px;font-weight:700}
+.qg .ok{background:rgba(48,209,88,.22);color:#8EF0A8}.qg .bad{background:rgba(255,92,92,.22);color:#FFB0B0}.qg .seen{background:var(--soft);color:var(--tx)}.qg .cur{box-shadow:0 0 0 2px #4FB0EA}.qg i{position:absolute;top:-2px;right:2px;font-style:normal;font-size:10px;color:#FFD23F}
+.qlg{margin:10px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.qlg .d{width:10px;height:10px;border-radius:3px;display:inline-block;background:var(--bg);margin-left:6px}.qlg .d.ok{background:#30D158}.qlg .d.bad{background:#FF5C5C}.qlg .d.seen{background:var(--soft)}
 </style>
 </head>
 <body>
@@ -511,7 +516,7 @@ function openSess(html,after){sess=sess||{};$('sessIn').innerHTML=html;$('sess')
 function closeSess(){clearInterval(window.__tm);sess=null;$('sess').hidden=true;document.body.style.overflow='';render()}
 
 /* ---------- sesja pytań ---------- */
-function mkSess(kind,title,ids,extra){return Object.assign({kind,title,queue:ids.slice(),total:ids.length,i:0,sel:-1,checked:false,first:{},err:0,xp:0,start:Date.now(),qstart:Date.now(),cross:{},answers:{},retried:{}},extra||{})}
+function mkSess(kind,title,ids,extra){return Object.assign({kind,title,base:ids.slice(),flt:'all',cat:'',queue:ids.slice(),total:ids.length,i:0,sel:-1,checked:false,first:{},err:0,xp:0,start:Date.now(),qstart:Date.now(),cross:{},answers:{},retried:{}},extra||{})}
 function startList(title,ids){
   ids=ids.filter(i=>byId[i]);if(!ids.length){msg('Brak pytań do tego trybu.');return}
   if(limitReached()){limitView();return}
@@ -538,7 +543,7 @@ function renderQ(){
   const clue=CL[q.id],ck=s.checked;
   const bm=S.bm.includes(q.id);
   let h=`<div class="top2"><button class="x" data-a="quit">✕</button><div style="flex:1"><div class="bar"><i style="width:${s.kind==='dzial'?dzSeen(s.dz)/units[s.dz].total*100:Math.min(100,s.i/n*100)}%"></i></div></div>${s.kind==='dzial'?`<span class="sm" style="white-space:nowrap">${dzSeen(s.dz)}/${units[s.dz].total}</span>`:''}${ex?`<b id="timer" class="sm">${fmt(s.deadline-Date.now())}</b>`:''}<button class="star ${bm?'on':''}" data-a="bm" aria-label="Zapisz pytanie">${bm?'★':'☆'}</button></div>
-  <div class="tag">${esc(origin(q))} · ${esc(label(q))}${s.kind==='lesson'||s.kind==='dzial'?' · '+esc(s.title):''}</div>`;
+  ${!ex?`<div class="qnav"><button class="g" data-a="qprev" ${s.i?'':'disabled'} aria-label="Poprzednie pytanie">‹</button><button class="g qnum" data-a="qgrid" aria-expanded="${!!s.grid}">${s.i+1} / ${n}${s.flt!=='all'||s.cat?' · filtr':''} ▾</button><button class="g" data-a="qnext" ${s.i<n-1?'':'disabled'} aria-label="Następne pytanie">›</button></div>${s.grid?qPanel():''}`:''}<div class="tag">${esc(origin(q))} · ${esc(label(q))}${s.kind==='lesson'||s.kind==='dzial'?' · '+esc(s.title):''}</div>`;
   if(q.img)h+=`<img class="qimg" src="img/q/img_${esc(q.img)}" alt="Obraz do pytania">`;
   h+=`<div class="qt">${esc(q.q)}</div>`;
   if(negation(q)&&!ck)h+=`<div class="box warn"><b class="l">UWAGA</b>W tym pytaniu szukasz odpowiedzi błędnej lub wyjątku.</div>`;
@@ -560,6 +565,7 @@ function renderQ(){
   if(ex&&s.answers[q.id]!=null&&s.sel<0)s.sel=s.answers[q.id];
   $('sessIn').innerHTML=h;$('sess').hidden=false;document.body.style.overflow='hidden';
   $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>sact(b.dataset.a,b.dataset.v));
+  const qc=$('qcat');if(qc)qc.onchange=()=>{s.cat=qc.value;const L=qFilter();if(!L.length){s.cat='';msg('Brak pytań dla tego tematu.');return}s.queue=L;s.i=0;qRestore();renderQ()};
   s.qstart=s.qstart||Date.now();
 }
 function sact(a,v){
@@ -571,7 +577,12 @@ function sact(a,v){
     case 'bm':{const i=S.bm.indexOf(q.id);if(i<0)S.bm.push(q.id);else S.bm.splice(i,1);save();renderQ()}break;
     case 'pick':{if(s.kind==='exam'){s.sel=+v;s.answers[q.id]=+v;renderQ()}else if(!s.checked){s.sel=+v;renderQ()}}break;
     case 'check':check();break;
-    case 'nx':nextQ();break;
+    case 'nx':if(s.i<s.queue.length-1&&s.answers[s.queue[s.i+1]]!=null&&s.kind!=='exam'){qGo(s.i+1)}else nextQ();break;
+    case 'qprev':qGo(s.i-1);break;
+    case 'qnext':qGo(s.i+1);break;
+    case 'qgrid':s.grid=!s.grid;renderQ();break;
+    case 'qgo':qGo(+v);break;
+    case 'qflt':{s.flt=v;const L=qFilter();if(!L.length){msg('Brak pytań dla tego filtra.');s.flt='all';break}s.queue=L;s.i=0;qRestore();renderQ();break}
     case 'exnext':if(s.i<s.queue.length-1){s.i++;s.sel=s.answers[cur().id]!=null?s.answers[cur().id]:-1;renderQ()}break;
     case 'prev':if(s.i>0){s.i--;s.sel=s.answers[cur().id]!=null?s.answers[cur().id]:-1;renderQ()}break;
     case 'finish':if(confirm('Zakończyć egzamin i zobaczyć wynik?'))finish();break;
@@ -624,13 +635,25 @@ function check(){
   if(first){s.first[q.id]=ok;if(!ok)s.err++}
   const reached=record(q.id,ok,first);
   const g=ok?(first?10:5):0;if(g){addXP(g);s.xp+=g}
-  s.checked=true;save();renderQ();fxAnswer(ok,first,g,reached);
+  s.answers[q.id]=s.sel;s.checked=true;save();renderQ();fxAnswer(ok,first,g,reached);
 }
+function qRestore(){const s=sess,q=cur();if(!q){s.sel=-1;s.checked=false;return}const a=s.answers[q.id];if(a!=null&&s.kind!=='exam'){s.sel=a;s.checked=true}else{s.sel=a!=null?a:-1;s.checked=false}}
+function qGo(i){const s=sess;s.i=Math.max(0,Math.min(s.queue.length-1,i));qRestore();s.grid=false;renderQ();$('sess').scrollTop=0}
+const QF={all:'Wszystkie',new:'Nieznane',wrong:'Błędne',bm:'Zapisane'};
+function qFilter(){const s=sess;let L=s.base.filter(i=>byId[i]);
+  if(s.cat)L=L.filter(i=>byId[i].cat===s.cat);
+  if(s.flt==='new')L=L.filter(i=>!S.p[i]);else if(s.flt==='wrong')L=L.filter(i=>{const p=S.p[i];return p&&p.ok<p.n||s.answers[i]!=null&&s.answers[i]!==byId[i].a});else if(s.flt==='bm')L=L.filter(i=>S.bm.includes(i));
+  return L}
+function qPanel(){const s=sess,cats=[...new Set(s.base.map(i=>byId[i]&&byId[i].cat).filter(Boolean))];
+  return `<div class="qpan"><div class="seg qf">${Object.keys(QF).map(k=>`<button class="${s.flt===k?'on':''}" data-a="qflt" data-v="${k}">${QF[k]}</button>`).join('')}</div>
+  ${cats.length>1?`<select id="qcat" aria-label="Temat"><option value="">Wszystkie tematy (${s.base.length})</option>${cats.map(c=>`<option${s.cat===c?' selected':''}>${esc(c)}</option>`).join('')}</select>`:''}
+  <div class="qg">${s.queue.map((id,k)=>{const a=s.answers[id],q=byId[id],c=a!=null?(a===q.a?'ok':'bad'):S.p[id]?'seen':'';return `<button class="${c}${k===s.i?' cur':''}" data-a="qgo" data-v="${k}" aria-label="Pytanie ${k+1}">${k+1}${S.bm.includes(id)?'<i>★</i>':''}</button>`}).join('')}</div>
+  <p class="sm qlg"><span class="d ok"></span>dobrze <span class="d bad"></span>źle <span class="d seen"></span>znane wcześniej <span class="d"></span>nowe</p></div>`}
 function nextQ(){
   const s=sess;
   // błędne pytania wracają na koniec (raz)
-  const q=cur();if(s.first[q.id]===false&&!s.retried[q.id]){s.retried[q.id]=1;s.queue.push(q.id)}
-  s.i++;s.sel=-1;s.checked=false;$('sess').scrollTop=0;
+  const q=cur();if(s.first[q.id]===false&&!s.retried[q.id]&&s.kind!=='dzial'&&s.flt==='all'&&!s.cat){s.retried[q.id]=1;s.queue.push(q.id)}
+  s.i++;qRestore();$('sess').scrollTop=0;
   if(limitReached()&&s.kind!=='exam'){finish(true);return}
   renderQ();
 }
