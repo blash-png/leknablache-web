@@ -67,6 +67,10 @@ a[href^="mailto"],a[href$="html"][style*="link"],a[data-a="levels"]{display:inli
 .opt.sel{border-color:var(--blue)}.opt.ok{border-color:var(--ok);background:rgba(20,116,47,.14)}.opt.bad{border-color:var(--bad);background:rgba(198,40,40,.14)}.opt.cr{text-decoration:line-through;opacity:.5}
 .box{border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px;background:var(--card);border:1px solid var(--line);color:var(--tx)}
 .box b.l{display:block;font-size:12px;letter-spacing:.03em;color:var(--mut);margin-bottom:2px}
+.opts{margin:0 0 4px}.opt[role=radio],.opt[role=button]{cursor:pointer}.opt:focus-visible{outline:2px solid var(--link);outline-offset:2px}.opt[aria-disabled=true]{cursor:default}
+.om-tag{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:1px 8px;border-radius:99px;vertical-align:1px}.om-tag.ok{background:rgba(74,222,107,.18);color:var(--ok)}.om-tag.bad{background:rgba(255,138,128,.18);color:var(--bad)}
+.oe-h{display:block;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--link)}.oe{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-weight:500;font-size:14.5px;line-height:1.5;color:var(--tx)}
+.oe-tip{margin:2px 0 6px}.omb h3.l{display:block;font-size:12px;letter-spacing:.03em;color:var(--mut);margin:0 0 4px}.omb p{margin:0 0 8px;line-height:1.55}.omb p:last-child{margin:0}
 .box.warn{border-color:var(--warn);color:var(--tx)}.box.warn b.l{color:var(--warn)}
 .qimg{max-width:100%;border-radius:12px;margin:0 0 12px;background:#fff}
 .star{background:none;color:var(--mut);font-size:24px;padding:4px 8px}.star.on{color:#E8A300}
@@ -189,6 +193,7 @@ svg{width:1em;height:1em;flex:none}
 <script src="vendor/supabase-js-2.58.0.js"></script>
 <script src="nauka-config.js"></script>
 <script src="nauka-wiedza.js?v=4"></script>
+<script src="nauka-skroty.js?v=1"></script>
 <script>
 "use strict";
 const C=window.LNB,$=id=>document.getElementById(id);
@@ -238,6 +243,13 @@ const INT=[1,1,3,7,14,30,60];
 const FREE=C.FREE_DAILY_LIMIT||20,TRIAL=3;
 let sb=null,user=null,hasAccess=false,pendingPay=false,access={pro:false,paid:false,in_trial:false,trial_end:null};
 let Q=[],T=[],LV=[],CL={},byId={},units=[];
+/* omówienia medyczne CEM: nauka/omowienia/dzN.json, ładowane działami przy pierwszej potrzebie */
+const OMW={},OMD={};
+function omLoad(dz){if(OMD[dz])return OMD[dz];OMD[dz]=fetch('nauka/omowienia/dz'+dz+'.json?v='+(window.LNB_OMV||1)).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(OMW,j);return j}).catch(()=>{delete OMD[dz];return {}});return OMD[dz]}
+const isCEM=q=>q&&!/^T_/.test(q.id);
+function omOf(q,cb){if(!isCEM(q))return null;if(OMW[q.id])return OMW[q.id];if(cb)omLoad(q.dz).then(()=>{if(OMW[q.id])cb()});return null}
+const omHTML=t=>String(t||'').split('\n').map(p=>`<p>${esc(p)}</p>`).join('');
+window.LNB_ABCTX=id=>{const q=byId[id];if(!q)return null;const o=OMW[id];return {t:(q.q+' '+q.o.join(' ')+' '+(o?o.om+' '+o.oe.join(' '):'')+' '+(q.cat||'')+' '+(DZ[q.dz]||'')).toLowerCase(),sk:o&&o.sk||null}};
 let S=blank(),tab='today',topic=-1,authMode='login',sess=null,calOff=0,calSel='',recov=false;
 
 function blank(){return{v:2,xp:0,p:{},done:{},days:{},bm:[],known:[],goalQ:20,exam:'2027-02-20',trial:Date.now(),examsPassed:0,bestExam:0,freezes:1,frozen:[],lastSettled:'',bestStreak:0}}
@@ -545,28 +557,36 @@ function renderQ(){
   const clue=CL[q.id],ck=s.checked;
   const bm=S.bm.includes(q.id);
   let h=`<div class="top2"><button class="x" data-a="quit">✕</button><div style="flex:1"><div class="bar"><i style="width:${s.kind==='dzial'?dzSeen(s.dz)/units[s.dz].total*100:Math.min(100,s.i/n*100)}%"></i></div></div>${s.kind==='dzial'?`<span class="sm" style="white-space:nowrap">${dzSeen(s.dz)}/${units[s.dz].total}</span>`:''}${ex?`<b id="timer" class="sm">${fmt(s.deadline-Date.now())}</b>`:''}<button class="star ${bm?'on':''}" data-a="bm" aria-label="Zapisz pytanie">${bm?'★':'☆'}</button></div>
-  ${!ex?`<div class="qnav"><button class="g" data-a="qprev" ${s.i?'':'disabled'} aria-label="Poprzednie pytanie">‹</button><button class="g qnum" data-a="qgrid" aria-expanded="${!!s.grid}">${s.i+1} / ${n}${s.flt!=='all'||s.cat?' · filtr':''} ▾</button><button class="g" data-a="qnext" ${s.i<n-1?'':'disabled'} aria-label="Następne pytanie">›</button></div>${s.grid?qPanel():''}<button class="tgl${S.showAns?' on':''}" data-a="showans" role="switch" aria-checked="${!!S.showAns}"><span><b>Pokazuj prawidłowe odpowiedzi</b><small>Tryb przeglądania, nie liczy się do statystyk ani XP</small></span><i></i></button>`:''}<div class="tag">${esc(origin(q))} · ${esc(label(q))}${s.kind==='lesson'||s.kind==='dzial'?' · '+esc(s.title):''}</div>`;
+  ${!ex?`<div class="qnav"><button class="g" data-a="qprev" ${s.i?'':'disabled'} aria-label="Poprzednie pytanie">‹</button><button class="g qnum" data-a="qgrid" aria-expanded="${!!s.grid}">${s.i+1} / ${n}${s.flt!=='all'||s.cat?' · filtr':''} ▾</button><button class="g" data-a="qnext" ${s.i<n-1?'':'disabled'} aria-label="Następne pytanie">›</button></div>${s.grid?qPanel():''}${s.kind==='review'?'':`<button class="tgl${S.showAns?' on':''}" data-a="showans" role="switch" aria-checked="${!!S.showAns}"><span><b>Pokazuj prawidłowe odpowiedzi</b><small>Tryb przeglądania, nie liczy się do statystyk ani XP</small></span><i></i></button>`}`:''}<div class="tag">${esc(origin(q))} · ${esc(label(q))}${s.kind==='lesson'||s.kind==='dzial'?' · '+esc(s.title):''}</div>`;
   if(q.img)h+=`<img class="qimg" src="img/q/img_${esc(q.img)}" alt="Obraz do pytania">`;
   h+=`<div class="qt">${esc(q.q)}</div>`;
   if(negation(q)&&!ck)h+=`<div class="box warn"><b class="l">UWAGA</b>W tym pytaniu szukasz odpowiedzi błędnej lub wyjątku.</div>`;
-  h+=q.o.map((o,i)=>{let c='opt';if(ck&&!ex)c+=i===q.a?' ok':i===s.sel?' bad':'';else if(i===s.sel)c+=' sel';if(s.cross[q.id]&&s.cross[q.id].includes(i))c+=' cr';return `<button class="${c}" data-a="pick" data-v="${i}" ${ck&&!ex?'disabled':''}>${'ABCDE'[i]}. ${esc(o)}</button>`}).join('');
+  const rv=ck&&!ex,om=rv&&hasPro()?omOf(q,()=>{if(sess===s&&cur()===q)renderQ()}):null;
+  if(rv&&!s.oeOpen)s.oeOpen={};
+  const oeo=s.oeOpen&&s.oeOpen[q.id]||{[s.sel]:1};
+  h+=`<div class="opts" role="${rv?'list':'radiogroup'}" aria-label="Odpowiedzi" data-abctx="${esc(q.id)}">`+q.o.map((o,i)=>{let c='opt';if(rv)c+=i===q.a?' ok':i===s.sel?' bad':'';else if(i===s.sel)c+=' sel';if(s.cross[q.id]&&s.cross[q.id].includes(i))c+=' cr';
+    const L='ABCDE'[i],mark=rv?(i===q.a?'<span class="om-tag ok">poprawna</span>':i===s.sel?'<span class="om-tag bad">Twój wybór</span>':''):'';
+    if(rv&&om){const op=!!oeo[i];return `<div role="listitem"><div class="${c} oex${op?' open':''}" role="button" tabindex="0" data-a="oe" data-v="${i}" aria-expanded="${op}" aria-controls="oe-${i}"><span class="otx">${L}. ${esc(o)}</span>${mark}<span class="oe-h">${op?'Ukryj wyjaśnienie':'Pokaż wyjaśnienie'}</span>${op?`<div class="oe" id="oe-${i}">${esc(om.oe[i])}</div>`:''}</div></div>`}
+    if(rv)return `<div role="listitem"><div class="${c}" aria-disabled="true">${L}. ${esc(o)}${mark}</div></div>`;
+    return `<div class="${c}" role="radio" aria-checked="${i===s.sel}" tabindex="${i===(s.sel<0?0:s.sel)?0:-1}" data-a="pick" data-v="${i}">${L}. ${esc(o)}</div>`}).join('')+`</div>`;
   if(ck&&!ex){
     const ok=s.sel===q.a;
-    h+=`<div class="box"><b class="l">${s.rev&&s.rev[q.id]?'PODGLĄD (NIE LICZY SIĘ DO STATYSTYK)':ok?'DOBRZE':'ŹLE'}. POPRAWNA ODPOWIEDŹ: ${'ABCDE'[q.a]}</b>${hasPro()?esc(q.w||''):''}</div>`;
-    if(!hasPro())h+=`<div class="box warn"><b class="l">🔒 WYJAŚNIENIE W PRO</b>Wyjaśnienie, clue, „do zapamiętania” i pułapki są dostępne w PRO. ${user?'':'Załóż konto, a dostaniesz 3 dni PRO za darmo.'}<br><button class="g" data-a="gopro" style="margin-top:8px">${user?'Zobacz plany PRO':'Załóż konto'}</button></div>`;
-    else{
-    if(clue&&clue.c)h+=`<div class="box"><b class="l">CLUE</b>${esc(clue.c)}</div>`;
-    if(clue&&clue.d)h+=`<div class="box"><b class="l">DLACZEGO TA ODPOWIEDŹ?</b><span style="white-space:pre-line">${esc(clue.d)}</span></div>`;
-    if(q.m)h+=`<div class="box"><b class="l">DO ZAPAMIĘTANIA</b>${esc(q.m)}</div>`;
-    if(q.x)h+=`<div class="box warn"><b class="l">PUŁAPKA</b>${esc(q.x)}</div>`;
-    }
-    if(q.f||(clue&&clue.v===false))h+=`<p class="sm">Treść do weryfikacji merytorycznej. Przed egzaminem sprawdź kluczowe informacje w aktualnych wytycznych.</p>`;
+    const pv=s.rev&&s.rev[q.id]||s.kind==='review'&&s.answers[q.id]==null;
+    h+=`<div class="box" role="status"><b class="l">${pv?(s.kind==='review'?'BRAK ODPOWIEDZI':'PODGLĄD (NIE LICZY SIĘ DO STATYSTYK)'):ok?'DOBRZE':'ŹLE'}. POPRAWNA ODPOWIEDŹ: ${'ABCDE'[q.a]}</b>${hasPro()&&!isCEM(q)?esc(q.w||''):''}</div>`;
+    if(!hasPro())h+=`<div class="box warn"><b class="l">🔒 OMÓWIENIE W PRO</b>Omówienie medyczne i wyjaśnienia każdej odpowiedzi są dostępne w PRO. ${user?'':'Załóż konto, a dostaniesz 3 dni PRO za darmo.'}<br><button class="g" data-a="gopro" style="margin-top:8px">${user?'Zobacz plany PRO':'Załóż konto'}</button></div>`;
+    else if(isCEM(q)){
+      if(om){h+=`<p class="sm oe-tip">Dotknij dowolnej odpowiedzi, aby zobaczyć jej wyjaśnienie.</p><section class="box omb" aria-labelledby="omh" data-abctx="${esc(q.id)}"><h3 class="l" id="omh">OMÓWIENIE MEDYCZNE</h3>${omHTML(om.om)}</section>`;
+        if(om.uw)h+=`<div class="box warn" data-abctx="${esc(q.id)}"><b class="l">UWAGA: KLUCZ A AKTUALNA WIEDZA</b>${esc(om.uw)}</div>`}
+      else h+=`<div class="box"><b class="l">OMÓWIENIE MEDYCZNE</b><span class="sm">Wczytywanie omówienia…</span></div>`;
+    }else if(q.x)h+=`<div class="box warn"><b class="l">PUŁAPKA</b>${esc(q.x)}</div>`;
   }
   if(ex){h+=`<div class="row" style="margin-top:8px"><button class="g" data-a="prev" ${s.i?'':'disabled'}>‹ Wstecz</button><span class="sp"></span><span class="sm">${s.i+1}/${n}</span><span class="sp"></span>${s.i<n-1?`<button data-a="exnext" ${s.sel<0&&s.answers[q.id]==null?'':''}>Dalej ›</button>`:`<button data-a="finish">Zakończ</button>`}</div>`}
   else h+=ck?`<button class="big" data-a="nx" style="margin-top:6px">${s.i<n-1?'Dalej':'Zakończ'}</button>`:`<div class="row" style="margin-top:6px"><button class="big" style="flex:1" data-a="check" ${s.sel<0?'disabled':''}>Sprawdź</button></div>`;
   if(ex&&s.answers[q.id]!=null&&s.sel<0)s.sel=s.answers[q.id];
   $('sessIn').innerHTML=h;$('sess').hidden=false;document.body.style.overflow='hidden';
-  $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>sact(b.dataset.a,b.dataset.v));
+  $('sessIn').querySelectorAll('[data-a]').forEach(b=>{b.onclick=()=>sact(b.dataset.a,b.dataset.v);if(b.tagName!=='BUTTON')b.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();sact(b.dataset.a,b.dataset.v);const f=$('sessIn').querySelector(`[data-a="${b.dataset.a}"][data-v="${b.dataset.v}"]`);if(f)f.focus()}
+    else if(b.getAttribute('role')==='radio'&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){e.preventDefault();const d=/Up|Left/.test(e.key)?-1:1,n=(+b.dataset.v+d+5)%5;sact('pick',n);const f=$('sessIn').querySelector(`[data-a="pick"][data-v="${n}"]`);if(f)f.focus()}}});
   const qc=$('qcat');if(qc)qc.onchange=()=>{s.cat=qc.value;const L=qFilter();if(!L.length){s.cat='';msg('Brak pytań dla tego tematu.');return}s.queue=L;s.i=0;qRestore();renderQ()};
   s.qstart=s.qstart||Date.now();
 }
@@ -579,6 +599,8 @@ function sact(a,v){
     case 'bm':{const i=S.bm.indexOf(q.id);if(i<0)S.bm.push(q.id);else S.bm.splice(i,1);save();renderQ()}break;
     case 'pick':{if(s.kind==='exam'){s.sel=+v;s.answers[q.id]=+v;renderQ()}else if(!s.checked){s.sel=+v;renderQ()}}break;
     case 'check':check();break;
+    case 'oe':{const o=s.oeOpen[q.id]=s.oeOpen[q.id]||{[s.sel]:1};o[v]=!o[v];renderQ()}break;
+    case 'review':{s.kind='review';s.queue=s.order.slice();s.base=s.order.slice();s.i=+v||0;s.flt='all';s.cat='';qRestore();renderQ();$('sess').scrollTop=0}break;
     case 'nx':if(s.i<s.queue.length-1&&s.answers[s.queue[s.i+1]]!=null&&s.kind!=='exam'){qGo(s.i+1)}else nextQ();break;
     case 'showans':S.showAns=!S.showAns;save();renderQ();break;
     case 'reveal':if(!s.checked){s.rev=s.rev||{};s.rev[q.id]=1;s.sel=q.a;s.answers[q.id]=q.a;s.checked=true;renderQ()}break;
@@ -641,7 +663,7 @@ function check(){
   const g=ok?(first?10:5):0;if(g){addXP(g);s.xp+=g}
   s.answers[q.id]=s.sel;s.checked=true;save();renderQ();fxAnswer(ok,first,g,reached);
 }
-function qRestore(){const s=sess,q=cur();if(!q){s.sel=-1;s.checked=false;return}const a=s.answers[q.id];if(a!=null&&s.kind!=='exam'){s.sel=a;s.checked=true}else{s.sel=a!=null?a:-1;s.checked=false}}
+function qRestore(){const s=sess,q=cur();if(!q){s.sel=-1;s.checked=false;return}const a=s.answers[q.id];if(s.kind==='review'){s.sel=a!=null?a:-1;s.checked=true;return}if(a!=null&&s.kind!=='exam'){s.sel=a;s.checked=true}else{s.sel=a!=null?a:-1;s.checked=false}}
 function qGo(i){const s=sess;s.i=Math.max(0,Math.min(s.queue.length-1,i));qRestore();s.grid=false;renderQ();$('sess').scrollTop=0}
 const QF={all:'Wszystkie',new:'Nieznane',wrong:'Błędne',bm:'Zapisane'};
 function qFilter(){const s=sess;let L=s.base.filter(i=>byId[i]);
@@ -658,21 +680,23 @@ function nextQ(){
   // błędne pytania wracają na koniec (raz)
   const q=cur();if(s.first[q.id]===false&&!s.retried[q.id]&&s.kind!=='dzial'&&s.flt==='all'&&!s.cat){s.retried[q.id]=1;s.queue.push(q.id)}
   s.i++;qRestore();$('sess').scrollTop=0;
-  if(limitReached()&&s.kind!=='exam'){finish(true);return}
+  if(limitReached()&&s.kind!=='exam'&&s.kind!=='review'){finish(true);return}
   renderQ();
 }
 function finish(limited){
   clearInterval(window.__tm);
   const s=sess;if(!s)return;
+  if(s.kind==='review'){closeSess();return}
   if(s.kind==='exam'){
     let ok=0,n=s.order.length;s.order.forEach(id=>{if(s.answers[id]===byId[id].a)ok++});
     const pc=Math.round(ok/n*100);let bonus=Math.floor(n/5);
     if(pc>=56)S.examsPassed++;S.bestExam=Math.max(S.bestExam,pc);addXP(bonus);save();
     const wrong=s.order.filter(id=>s.answers[id]!==byId[id].a);
     $('sessIn').innerHTML=`<div class="top2"><button class="x" data-a="close">✕</button><h2 style="margin:0">${esc(s.title)}</h2></div><div class="res"><div class="big" style="color:${pc>=56?'var(--ok)':'var(--bad)'}">${pc}%</div><p>${ok} z ${n} poprawnych · ${pc>=56?'zaliczone (próg 56%)':'poniżej progu 56%'}</p><p class="sm">+${bonus} XP</p></div>
-    ${wrong.length?`<h2>Do poprawy (${wrong.length})</h2>`+wrong.map(id=>{const q=byId[id];return `<div class="card"><div class="tag">${esc(label(q))}</div><p style="color:var(--tx);font-weight:700;white-space:pre-line">${esc(q.q)}</p><p class="sm" style="margin:0">Twoja odpowiedź: ${s.answers[id]!=null?'ABCDE'[s.answers[id]]+'. '+esc(q.o[s.answers[id]]):'brak'}<br><b style="color:var(--ok)">Poprawna: ${'ABCDE'[q.a]}. ${esc(q.o[q.a])}</b></p>${q.w?`<p class="sm" style="margin:6px 0 0">${esc(q.w)}</p>`:''}</div>`}).join(''):''}
+    ${wrong.length?`<h2>Do poprawy (${wrong.length})</h2>`+wrong.map(id=>{const q=byId[id];return `<div class="card"><div class="tag">${esc(label(q))}</div><p style="color:var(--tx);font-weight:700;white-space:pre-line">${esc(q.q)}</p><p class="sm" style="margin:0">Twoja odpowiedź: ${s.answers[id]!=null?'ABCDE'[s.answers[id]]+'. '+esc(q.o[s.answers[id]]):'brak'}<br><b style="color:var(--ok)">Poprawna: ${'ABCDE'[q.a]}. ${esc(q.o[q.a])}</b></p><button class="g" data-a="review" data-v="${s.order.indexOf(id)}" style="margin-top:8px">Omówienie i wyjaśnienia odpowiedzi</button></div>`}).join(''):''}
+    <button class="big g" data-a="review" data-v="0">Przejrzyj wszystkie pytania z omówieniem</button>
     <button class="big" data-a="close">Gotowe</button>`;
-    $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.v));fxFinish(pc>=56);return;
+    $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>b.dataset.a==='review'?sact('review',b.dataset.v):act(b.dataset.a,b.dataset.v));fxFinish(pc>=56);return;
   }
   const n=s.total,errs=s.err;let stars=errs===0?3:errs<=2?2:1,bonus=0;
   if(s.kind==='dzial'&&!limited){bonus=20;day().lessons++}
