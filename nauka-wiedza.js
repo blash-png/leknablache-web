@@ -224,7 +224,6 @@ const NK = (() => {
       ${L.map((g, gi) => `<div class="nb${gi < 2 ? ' open' : ''}" data-id="g${gi}"><button data-a="nk" data-v="tog:g${gi}">${DI[g.subject]} ${esc(g.name)} <span class="pill">${g.year}</span></button><div class="in">
         <p class="sm">Poprzednio: ${esc(g.prev)}. Zmian: ${g.items.filter(i => i.tag !== 'bez zmian').length}.</p>
         ${g.items.map(i => `<div style="margin:10px 0">${tg(i.tag)}<span style="color:var(--tx)">${fmt(i.t)}</span></div>`).join('')}
-        ${(g.qids || []).length ? `<button class="big" style="margin:6px 0 4px" data-a="nk" data-v="gq:${W.guidelines.indexOf(g)}">Rozwiąż pytania z tych wytycznych (${g.qids.length})</button>` : ''}
         <p class="src"><a href="${esc(g.url)}" target="_blank" rel="noopener">Źródło</a> · ${esc(g.status)} ${esc(g.verified)}</p></div></div>`).join('')}
       ${P.map(p => `<div class="card"><h3>${DI[p.subject]} ${esc(p.name)}</h3><p class="sm" style="margin:0">Weryfikujemy najnowsze wytyczne dla tego przedmiotu. Do tego czasu korzystaj z lekcji tematycznych.</p></div>`).join('')}`;
   }
