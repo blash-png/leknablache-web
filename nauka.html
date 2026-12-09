@@ -162,7 +162,7 @@ svg{width:1em;height:1em;flex:none}
 .qnav{display:flex;gap:8px;margin:-2px 0 12px}.qnav button{padding:9px 14px;border-radius:12px;font-size:16px}.qnav .qnum{flex:1;font-size:14px;color:var(--tx)}
 .qpan{background:var(--card);border-radius:18px;padding:12px;margin-bottom:14px}.qf{margin:0 0 10px}.qf button{font-size:13px;padding:8px 4px}.qpan select{margin-bottom:10px}
 .qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;max-height:40vh;overflow:auto;padding:2px}.qg button{position:relative;padding:9px 0;border-radius:10px;background:var(--bg);color:var(--mut);font-size:13px;font-weight:700}
-.qg .ok{background:rgba(48,209,88,.22);color:#8EF0A8}.qg .bad{background:rgba(255,92,92,.22);color:#FFB0B0}.qg .seen{background:var(--soft);color:var(--tx)}.qg .cur{box-shadow:0 0 0 2px #4FB0EA}.qg i{position:absolute;top:-2px;right:2px;font-style:normal;font-size:10px;color:#FFD23F}
+.qg .ok{background:rgba(48,209,88,.22);color:#8EF0A8}.qg .bad{background:rgba(255,92,92,.22);color:#FFB0B0}.qg .seen{background:var(--soft);color:var(--tx)}.qg .rev{background:rgba(79,176,234,.22);color:#BFE3FA}.qlg .d.rev{background:#4FB0EA}button.reveal{display:block;width:100%;margin-top:8px;padding:13px;border-radius:16px;font-size:15px}.qg .cur{box-shadow:0 0 0 2px #4FB0EA}.qg i{position:absolute;top:-2px;right:2px;font-style:normal;font-size:10px;color:#FFD23F}
 .qlg{margin:10px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.qlg .d{width:10px;height:10px;border-radius:3px;display:inline-block;background:var(--bg);margin-left:6px}.qlg .d.ok{background:#30D158}.qlg .d.bad{background:#FF5C5C}.qlg .d.seen{background:var(--soft)}
 </style>
 </head>
@@ -550,7 +550,7 @@ function renderQ(){
   h+=q.o.map((o,i)=>{let c='opt';if(ck&&!ex)c+=i===q.a?' ok':i===s.sel?' bad':'';else if(i===s.sel)c+=' sel';if(s.cross[q.id]&&s.cross[q.id].includes(i))c+=' cr';return `<button class="${c}" data-a="pick" data-v="${i}" ${ck&&!ex?'disabled':''}>${'ABCDE'[i]}. ${esc(o)}</button>`}).join('');
   if(ck&&!ex){
     const ok=s.sel===q.a;
-    h+=`<div class="box"><b class="l">${ok?'DOBRZE':'ŹLE'}. POPRAWNA ODPOWIEDŹ: ${'ABCDE'[q.a]}</b>${hasPro()?esc(q.w||''):''}</div>`;
+    h+=`<div class="box"><b class="l">${s.rev&&s.rev[q.id]?'PODGLĄD (NIE LICZY SIĘ DO STATYSTYK)':ok?'DOBRZE':'ŹLE'}. POPRAWNA ODPOWIEDŹ: ${'ABCDE'[q.a]}</b>${hasPro()?esc(q.w||''):''}</div>`;
     if(!hasPro())h+=`<div class="box warn"><b class="l">🔒 WYJAŚNIENIE W PRO</b>Wyjaśnienie, clue, „do zapamiętania” i pułapki są dostępne w PRO. ${user?'':'Załóż konto, a dostaniesz 3 dni PRO za darmo.'}<br><button class="g" data-a="gopro" style="margin-top:8px">${user?'Zobacz plany PRO':'Załóż konto'}</button></div>`;
     else{
     if(clue&&clue.c)h+=`<div class="box"><b class="l">CLUE</b>${esc(clue.c)}</div>`;
@@ -561,7 +561,7 @@ function renderQ(){
     if(q.f||(clue&&clue.v===false))h+=`<p class="sm">Treść do weryfikacji merytorycznej. Przed egzaminem sprawdź kluczowe informacje w aktualnych wytycznych.</p>`;
   }
   if(ex){h+=`<div class="row" style="margin-top:8px"><button class="g" data-a="prev" ${s.i?'':'disabled'}>‹ Wstecz</button><span class="sp"></span><span class="sm">${s.i+1}/${n}</span><span class="sp"></span>${s.i<n-1?`<button data-a="exnext" ${s.sel<0&&s.answers[q.id]==null?'':''}>Dalej ›</button>`:`<button data-a="finish">Zakończ</button>`}</div>`}
-  else h+=ck?`<button class="big" data-a="nx" style="margin-top:6px">${s.i<n-1?'Dalej':'Zakończ'}</button>`:`<div class="row" style="margin-top:6px"><button class="big" style="flex:1" data-a="check" ${s.sel<0?'disabled':''}>Sprawdź</button></div>`;
+  else h+=ck?`<button class="big" data-a="nx" style="margin-top:6px">${s.i<n-1?'Dalej':'Zakończ'}</button>`:`<div class="row" style="margin-top:6px"><button class="big" style="flex:1" data-a="check" ${s.sel<0?'disabled':''}>Sprawdź</button></div><button class="g reveal" data-a="reveal">Pokaż prawidłową odpowiedź</button><p class="sm" style="text-align:center;margin:6px 0 0">Bez liczenia do statystyk i XP</p>`;
   if(ex&&s.answers[q.id]!=null&&s.sel<0)s.sel=s.answers[q.id];
   $('sessIn').innerHTML=h;$('sess').hidden=false;document.body.style.overflow='hidden';
   $('sessIn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>sact(b.dataset.a,b.dataset.v));
@@ -578,6 +578,7 @@ function sact(a,v){
     case 'pick':{if(s.kind==='exam'){s.sel=+v;s.answers[q.id]=+v;renderQ()}else if(!s.checked){s.sel=+v;renderQ()}}break;
     case 'check':check();break;
     case 'nx':if(s.i<s.queue.length-1&&s.answers[s.queue[s.i+1]]!=null&&s.kind!=='exam'){qGo(s.i+1)}else nextQ();break;
+    case 'reveal':if(!s.checked){s.rev=s.rev||{};s.rev[q.id]=1;s.sel=q.a;s.answers[q.id]=q.a;s.checked=true;renderQ()}break;
     case 'qprev':qGo(s.i-1);break;
     case 'qnext':qGo(s.i+1);break;
     case 'qgrid':s.grid=!s.grid;renderQ();break;
@@ -642,13 +643,13 @@ function qGo(i){const s=sess;s.i=Math.max(0,Math.min(s.queue.length-1,i));qResto
 const QF={all:'Wszystkie',new:'Nieznane',wrong:'Błędne',bm:'Zapisane'};
 function qFilter(){const s=sess;let L=s.base.filter(i=>byId[i]);
   if(s.cat)L=L.filter(i=>byId[i].cat===s.cat);
-  if(s.flt==='new')L=L.filter(i=>!S.p[i]);else if(s.flt==='wrong')L=L.filter(i=>{const p=S.p[i];return p&&p.ok<p.n||s.answers[i]!=null&&s.answers[i]!==byId[i].a});else if(s.flt==='bm')L=L.filter(i=>S.bm.includes(i));
+  if(s.flt==='new')L=L.filter(i=>!S.p[i]);else if(s.flt==='wrong')L=L.filter(i=>{const p=S.p[i];return p&&p.ok<p.n||s.answers[i]!=null&&s.answers[i]!==byId[i].a&&!(s.rev&&s.rev[i])});else if(s.flt==='bm')L=L.filter(i=>S.bm.includes(i));
   return L}
 function qPanel(){const s=sess,cats=[...new Set(s.base.map(i=>byId[i]&&byId[i].cat).filter(Boolean))];
   return `<div class="qpan"><div class="seg qf">${Object.keys(QF).map(k=>`<button class="${s.flt===k?'on':''}" data-a="qflt" data-v="${k}">${QF[k]}</button>`).join('')}</div>
   ${cats.length>1?`<select id="qcat" aria-label="Temat"><option value="">Wszystkie tematy (${s.base.length})</option>${cats.map(c=>`<option${s.cat===c?' selected':''}>${esc(c)}</option>`).join('')}</select>`:''}
-  <div class="qg">${s.queue.map((id,k)=>{const a=s.answers[id],q=byId[id],c=a!=null?(a===q.a?'ok':'bad'):S.p[id]?'seen':'';return `<button class="${c}${k===s.i?' cur':''}" data-a="qgo" data-v="${k}" aria-label="Pytanie ${k+1}">${k+1}${S.bm.includes(id)?'<i>★</i>':''}</button>`}).join('')}</div>
-  <p class="sm qlg"><span class="d ok"></span>dobrze <span class="d bad"></span>źle <span class="d seen"></span>znane wcześniej <span class="d"></span>nowe</p></div>`}
+  <div class="qg">${s.queue.map((id,k)=>{const a=s.answers[id],q=byId[id],c=s.rev&&s.rev[id]?'rev':a!=null?(a===q.a?'ok':'bad'):S.p[id]?'seen':'';return `<button class="${c}${k===s.i?' cur':''}" data-a="qgo" data-v="${k}" aria-label="Pytanie ${k+1}">${k+1}${S.bm.includes(id)?'<i>★</i>':''}</button>`}).join('')}</div>
+  <p class="sm qlg"><span class="d ok"></span>dobrze <span class="d bad"></span>źle <span class="d rev"></span>podejrzane <span class="d seen"></span>znane wcześniej <span class="d"></span>nowe</p></div>`}
 function nextQ(){
   const s=sess;
   // błędne pytania wracają na koniec (raz)
