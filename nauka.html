@@ -244,10 +244,11 @@ const FREE=C.FREE_DAILY_LIMIT||20,TRIAL=3;
 let sb=null,user=null,hasAccess=false,pendingPay=false,access={pro:false,paid:false,in_trial:false,trial_end:null};
 let Q=[],T=[],LV=[],CL={},byId={},units=[];
 /* omówienia medyczne CEM: nauka/omowienia/dzN.json, ładowane działami przy pierwszej potrzebie */
-const OMW={},OMD={};
-function omLoad(dz){if(OMD[dz])return OMD[dz];OMD[dz]=fetch('nauka/omowienia/dz'+dz+'.json?v='+(window.LNB_OMV||1)).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(OMW,j);return j}).catch(()=>{delete OMD[dz];return {}});return OMD[dz]}
+const OMW={},OMD={},OMR={};
+function omLoad(dz){if(OMD[dz])return OMD[dz];OMD[dz]=fetch('nauka/omowienia/dz'+dz+'.json?v='+(window.LNB_OMV||1)).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(OMW,j);OMR[dz]=1;return j}).catch(()=>{delete OMD[dz];return {}});return OMD[dz]}
 const isCEM=q=>q&&!/^T_/.test(q.id);
-function omOf(q,cb){if(!isCEM(q))return null;if(OMW[q.id])return OMW[q.id];if(cb)omLoad(q.dz).then(()=>{if(OMW[q.id])cb()});return null}
+const omMissing=q=>isCEM(q)&&OMR[q.dz]&&!OMW[q.id];
+function omOf(q,cb){if(!isCEM(q))return null;if(OMW[q.id])return OMW[q.id];if(cb&&!OMR[q.dz])omLoad(q.dz).then(()=>cb());return null}
 const omHTML=t=>String(t||'').split('\n').map(p=>`<p>${esc(p)}</p>`).join('');
 window.LNB_ABCTX=id=>{const q=byId[id];if(!q)return null;const o=OMW[id];return {t:(q.q+' '+q.o.join(' ')+' '+(o?o.om+' '+o.oe.join(' '):'')+' '+(q.cat||'')+' '+(DZ[q.dz]||'')).toLowerCase(),sk:o&&o.sk||null}};
 let S=blank(),tab='today',topic=-1,authMode='login',sess=null,calOff=0,calSel='',recov=false;
@@ -572,11 +573,12 @@ function renderQ(){
   if(ck&&!ex){
     const ok=s.sel===q.a;
     const pv=s.rev&&s.rev[q.id]||s.kind==='review'&&s.answers[q.id]==null;
-    h+=`<div class="box" role="status"><b class="l">${pv?(s.kind==='review'?'BRAK ODPOWIEDZI':'PODGLĄD (NIE LICZY SIĘ DO STATYSTYK)'):ok?'DOBRZE':'ŹLE'}. POPRAWNA ODPOWIEDŹ: ${'ABCDE'[q.a]}</b>${hasPro()&&!isCEM(q)?esc(q.w||''):''}</div>`;
+    h+=`<div class="box" role="status"><b class="l">${pv?(s.kind==='review'?'BRAK ODPOWIEDZI':'PODGLĄD (NIE LICZY SIĘ DO STATYSTYK)'):ok?'DOBRZE':'ŹLE'}. POPRAWNA ODPOWIEDŹ: ${'ABCDE'[q.a]}</b>${hasPro()&&(!isCEM(q)||omMissing(q))?esc(q.w||''):''}</div>`;
     if(!hasPro())h+=`<div class="box warn"><b class="l">🔒 OMÓWIENIE W PRO</b>Omówienie medyczne i wyjaśnienia każdej odpowiedzi są dostępne w PRO. ${user?'':'Załóż konto, a dostaniesz 3 dni PRO za darmo.'}<br><button class="g" data-a="gopro" style="margin-top:8px">${user?'Zobacz plany PRO':'Załóż konto'}</button></div>`;
     else if(isCEM(q)){
       if(om){h+=`<p class="sm oe-tip">Dotknij dowolnej odpowiedzi, aby zobaczyć jej wyjaśnienie.</p><section class="box omb" aria-labelledby="omh" data-abctx="${esc(q.id)}"><h3 class="l" id="omh">OMÓWIENIE MEDYCZNE</h3>${omHTML(om.om)}</section>`;
         if(om.uw)h+=`<div class="box warn" data-abctx="${esc(q.id)}"><b class="l">UWAGA: KLUCZ A AKTUALNA WIEDZA</b>${esc(om.uw)}</div>`}
+      else if(omMissing(q)){if(q.x)h+=`<div class="box warn"><b class="l">PUŁAPKA</b>${esc(q.x)}</div>`;h+=`<p class="sm">Omówienie medyczne tego pytania jest w przygotowaniu.</p>`}
       else h+=`<div class="box"><b class="l">OMÓWIENIE MEDYCZNE</b><span class="sm">Wczytywanie omówienia…</span></div>`;
     }else if(q.x)h+=`<div class="box warn"><b class="l">PUŁAPKA</b>${esc(q.x)}</div>`;
   }
