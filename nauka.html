@@ -245,7 +245,7 @@ let sb=null,user=null,hasAccess=false,pendingPay=false,access={pro:false,paid:fa
 let Q=[],T=[],LV=[],CL={},byId={},units=[];
 /* omówienia medyczne CEM: nauka/omowienia/dzN.json, ładowane działami przy pierwszej potrzebie */
 const OMW={},OMD={},OMR={};
-function omLoad(dz){if(OMD[dz])return OMD[dz];OMD[dz]=fetch('nauka/omowienia/dz'+dz+'.json?v='+(window.LNB_OMV||1)).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(OMW,j);OMR[dz]=1;return j}).catch(()=>{delete OMD[dz];return {}});return OMD[dz]}
+function omLoad(dz){if(OMD[dz])return OMD[dz];OMD[dz]=fetch('nauka/omowienia/dz'+dz+'.json?v='+(window.LNB_OMV||'20261210b')).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(OMW,j);OMR[dz]=1;return j}).catch(()=>{delete OMD[dz];return {}});return OMD[dz]}
 const isCEM=q=>q&&!/^T_/.test(q.id);
 const omMissing=q=>isCEM(q)&&OMR[q.dz]&&!OMW[q.id];
 function omOf(q,cb){if(!isCEM(q))return null;if(OMW[q.id])return OMW[q.id];if(cb&&!OMR[q.dz])omLoad(q.dz).then(()=>cb());return null}
