@@ -42,7 +42,7 @@ button.ab[aria-expanded="true"]{background:rgba(43,107,224,.35)}
     if(L.length===1&&!L[0].k)return {one:L[0]};
     const hit=L.filter(s=>s.k&&s.k.some(w=>ctx.t.includes(w.toLowerCase())));
     if(hit.length===1)return {one:hit[0]};
-    if(!hit.length){const d=L.filter(s=>s.d);if(d.length===1)return {one:d[0]};if(L.length===1)return {one:L[0]}}
+    if(!hit.length){const d=L.filter(s=>s.d);if(d.length===1)return {one:d[0]};if(L.length===1)return null}
     return {many:hit.length?hit:L};
   }
   function wrapText(tn){
@@ -74,7 +74,7 @@ button.ab[aria-expanded="true"]{background:rgba(43,107,224,.35)}
   function ok(el){
     for(let e=el;e&&e!==document.body;e=e.parentElement){
       if(SKIP.has(e.tagName)||e.isContentEditable)return false;
-      if(e.dataset&&(e.dataset.noab||e.id==='abpop'))return false;
+      if(e.dataset&&(e.dataset.noab||e.id==='abpop'))return false;if(e.classList&&e.classList.contains('tag'))return false;
       if(e.getAttribute&&e.getAttribute('aria-hidden')==='true')return false;
     }
     return true;
