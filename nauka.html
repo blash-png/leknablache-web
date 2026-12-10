@@ -70,6 +70,7 @@ a[href^="mailto"],a[href$="html"][style*="link"],a[data-a="levels"]{display:inli
 .opts{margin:0 0 4px}.opt[role=radio],.opt[role=button]{cursor:pointer}.opt:focus-visible{outline:2px solid var(--link);outline-offset:2px}.opt[aria-disabled=true]{cursor:default}
 .om-tag{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:1px 8px;border-radius:99px;vertical-align:1px}.om-tag.ok{background:rgba(74,222,107,.18);color:var(--ok)}.om-tag.bad{background:rgba(255,138,128,.18);color:var(--bad)}
 .oe-h{display:block;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--link)}.oe{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-weight:500;font-size:14.5px;line-height:1.5;color:var(--tx)}
+.elim-tip{margin:0 0 8px}.xo-mini{display:inline-block;padding:0 6px;border:2px solid var(--line);border-radius:8px;color:var(--mut)}.opt[role=radio]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .orow{display:flex;gap:6px;align-items:stretch;margin-bottom:8px}.orow .opt{flex:1;margin:0}.xo{flex:0 0 44px;min-height:44px;padding:0;border-radius:14px;background:var(--card);border:2px solid var(--line);color:var(--mut);font-size:16px;font-weight:800}.xo.on{background:rgba(255,107,107,.16);border-color:#FF6B6B;color:#FF6B6B}.xo:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .oms{margin:0 0 12px}.oms:last-child{margin:0}.oms h4{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--link);text-transform:uppercase;letter-spacing:.03em}.oms ul{margin:0;padding-left:18px}.oms li{margin:0 0 6px;line-height:1.55}.oms li:last-child{margin:0}.oms.tip{background:rgba(43,107,224,.10);border-left:3px solid var(--blue);border-radius:10px;padding:10px 12px}.omr{color:#FF6B6B;font-weight:600}.omk{color:#FF6B6B}.omn{color:var(--tx);font-weight:800}.omb .omr b.omk{color:inherit}
 .oe-tip{margin:2px 0 6px}.omb h3.l{display:block;font-size:12px;letter-spacing:.03em;color:var(--mut);margin:0 0 4px}.omb p{margin:0 0 8px;line-height:1.55}.omb p:last-child{margin:0}
@@ -260,7 +261,7 @@ function omMark(x){x=esc(x).replace(OM_NUM,'<b class="omn">$1</b>').replace(OM_K
 const OM_TIP=/^(Jak rozwiązywać( podobne pytania)?|Jak rozpoznać[^:]{0,40}|Wskazówka[^:]{0,30}|Zapamiętaj zasadę|Na egzaminie)\s*:\s*/i;
 const oeMark=t=>esc(t).replace(/^(Błędn\S*|Fałszyw\S*|Nieprawidłow\S*|Niepoprawn\S*)/,'<b class="omk">$1</b>').replace(/^(Prawidłow\S*|Poprawn\S*|Prawdziw\S*)/,'<b style="color:var(--ok)">$1</b>');
 function omHTML(t){const P=String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!P.length)return '';
-  const H=P.length===1?['Omówienie']:P.length===2?['Tok rozumowania','Wiedza i wskazówki']:P.map((_,i)=>i===0?'Tok rozumowania':i===P.length-1?'Jak rozwiązywać i na co uważać':'Wiedza medyczna');
+  const H=P.length===1?['Omówienie']:P.length===2?['Tok rozumowania','Wiedza i wskazówki']:P.map((_,i)=>i===0?'Tok rozumowania':i===P.length-1?'Jak rozwiązywać i na co uważać':'Omówienie pytania');
   return P.map((p,i)=>{const tip=H[i].startsWith('Jak');if(tip)p=p.replace(OM_TIP,'');
     const S=omSent(p);let red=0;
     const li=S.map(z=>{const r=red<3&&OM_RED.test(z);if(r)red++;return `<li${r?' class="omr"':''}>${omMark(z)}</li>`}).join('');
@@ -580,6 +581,7 @@ function renderQ(){
   const rv=ck&&!ex,om=rv&&hasPro()?omOf(q,()=>{if(sess===s&&cur()===q)renderQ()}):null;
   if(rv&&!s.oeOpen)s.oeOpen={};
   const oeo=s.oeOpen&&s.oeOpen[q.id]||{[s.sel]:1};
+  if(!rv)h+=`<p class="sm elim-tip">Eliminacja: <b class="xo-mini">✕</b> obok odpowiedzi (albo przytrzymanie odpowiedzi) skreśla ją. Dotknięcie odpowiedzi${ex?' zaznacza ją':' od razu ją sprawdza'}.</p>`;
   h+=`<div class="opts" role="${rv?'list':'radiogroup'}" aria-label="Odpowiedzi" data-abctx="${esc(q.id)}">`+q.o.map((o,i)=>{let c='opt';if(rv)c+=i===q.a?' ok':i===s.sel?' bad':'';else if(i===s.sel)c+=' sel';if(s.cross[q.id]&&s.cross[q.id].includes(i))c+=' cr';
     const L='ABCDE'[i],mark=rv?(i===q.a?'<span class="om-tag ok">poprawna</span>':i===s.sel?'<span class="om-tag bad">Twój wybór</span>':''):'';
     if(rv&&om){const op=!!oeo[i];return `<div role="listitem"><div class="${c} oex${op?' open':''}" role="button" tabindex="0" data-a="oe" data-v="${i}" aria-expanded="${op}" aria-controls="oe-${i}"><span class="otx">${L}. ${esc(o)}</span>${mark}<span class="oe-h">${op?'Ukryj wyjaśnienie':'Pokaż wyjaśnienie'}</span>${op?`<div class="oe" id="oe-${i}">${oeMark(om.oe[i])}</div>`:''}</div></div>`}
@@ -599,13 +601,18 @@ function renderQ(){
     }else if(q.x)h+=`<div class="box warn"><b class="l">PUŁAPKA</b>${esc(q.x)}</div>`;
   }
   if(ex){h+=`<div class="row" style="margin-top:8px"><button class="g" data-a="prev" ${s.i?'':'disabled'}>‹ Wstecz</button><span class="sp"></span><span class="sm">${s.i+1}/${n}</span><span class="sp"></span>${s.i<n-1?`<button data-a="exnext" ${s.sel<0&&s.answers[q.id]==null?'':''}>Dalej ›</button>`:`<button data-a="finish">Zakończ</button>`}</div>`}
-  else h+=ck?`<button class="big" data-a="nx" style="margin-top:6px">${s.i<n-1?'Dalej':'Zakończ'}</button>`:`<p class="sm oe-tip">Dotknij odpowiedzi, aby ją od razu sprawdzić. ✕ obok odpowiedzi skreśla ją (eliminacja).</p>`;
+  else h+=ck?`<button class="big" data-a="nx" style="margin-top:6px">${s.i<n-1?'Dalej':'Zakończ'}</button>`:'';
   if(ex&&s.answers[q.id]!=null&&s.sel<0)s.sel=s.answers[q.id];
   $('sessIn').innerHTML=h;$('sess').hidden=false;document.body.style.overflow='hidden';
   $('sessIn').querySelectorAll('[data-a]').forEach(b=>{b.onclick=()=>sact(b.dataset.a,b.dataset.v);if(b.tagName!=='BUTTON')b.onkeydown=e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();sact(b.dataset.a,b.dataset.v);const f=$('sessIn').querySelector(`[data-a="${b.dataset.a}"][data-v="${b.dataset.v}"]`);if(f)f.focus()}
     else if(b.getAttribute('role')==='radio'&&/^Arrow(Up|Down|Left|Right)$/.test(e.key)){e.preventDefault();const d=/Up|Left/.test(e.key)?-1:1,n=(+b.dataset.v+d+5)%5;if(sess.kind==='exam')sact('pick',n);const f=$('sessIn').querySelector(`[data-a="pick"][data-v="${n}"]`);if(f){$('sessIn').querySelectorAll('[role=radio]').forEach(r=>r.tabIndex=-1);f.tabIndex=0;f.focus()}}
     else if(b.getAttribute('role')==='radio'&&(e.key==='x'||e.key==='X'||e.key==='Delete')){e.preventDefault();sact('cross',b.dataset.v);const f=$('sessIn').querySelector(`[data-a="pick"][data-v="${b.dataset.v}"]`);if(f)f.focus()}}});
+  $('sessIn').querySelectorAll('[role=radio][data-a=pick]').forEach(b=>{let t=null,lp=false;
+    b.oncontextmenu=e=>{e.preventDefault();sact('cross',b.dataset.v)};
+    b.onpointerdown=e=>{if(e.pointerType==='mouse')return;lp=false;t=setTimeout(()=>{lp=true;t=null;if(navigator.vibrate)navigator.vibrate(15);sact('cross',b.dataset.v)},500)};
+    const cl=()=>{if(t){clearTimeout(t);t=null}};b.onpointerup=cl;b.onpointercancel=cl;b.onpointerleave=cl;
+    const oc=b.onclick;b.onclick=e=>{if(lp){lp=false;return}oc(e)}});
   const qc=$('qcat');if(qc)qc.onchange=()=>{s.cat=qc.value;const L=qFilter();if(!L.length){s.cat='';msg('Brak pytań dla tego tematu.');return}s.queue=L;s.i=0;qRestore();renderQ()};
   s.qstart=s.qstart||Date.now();
 }
